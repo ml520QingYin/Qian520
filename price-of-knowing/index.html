@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Price of Knowing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE  a weekly financial magazine, set on a stage: confident, dense, calm
+   IDEA   the leader pages of an economics weekly: red tab, serif headlines, ruled columns
+   PICTURE real photos, a contract ticket, order books and price paths drawn as figures
+   COLOUR white, ink #121212, red #e3120b, slate #2e6f8e, pale panels #e3ecf0; night #10191e
+   TYPE   Source Serif 4 600 display + Inter text
+   LAYOUT fixed 1280x720 stage scaled to the screen; each slide = headline, standfirst, ruled columns */
+:root{--bg:#fff;--ink:#121212;--red:#e3120b;--slate:#2e6f8e;--pale:#e3ecf0;--mute:#55606a;--line:#c9d2d9;--night:#10191e;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b1013;overflow:hidden}
+body{font:18px/1.45 Inter,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;color:var(--ink)}
+#vp{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:relative;background:var(--bg);overflow:hidden;transform-origin:center center;flex:none}
+.s{position:absolute;inset:0;display:none;padding:44px 64px 62px;grid-template-rows:auto 1fr;gap:18px}
+.s.on{display:grid}
+.serif,h1,h2,h3{font-family:"Source Serif 4","Source Serif Pro",Georgia,"Songti SC",serif;font-weight:600;letter-spacing:-.015em;margin:0}
+h2{font-size:44px;line-height:1.06;text-wrap:balance}
+h3{font-size:22px;line-height:1.15}
+p{margin:0}
+.kick{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--slate);margin-bottom:12px}
+.kick::before{content:"";width:36px;height:10px;background:var(--red)}
+.stand{font-size:20px;color:var(--mute);margin-top:10px;max-width:1040px;line-height:1.4}
+.red{color:var(--red)}.slate{color:var(--slate)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rule{border-top:1.5px solid var(--ink);padding-top:10px}
+.lab{font-size:14px;font-weight:600;color:var(--slate);margin-bottom:4px}
+.small{font-size:15px;color:var(--mute)}
+.panel{background:var(--pale);border-radius:4px;padding:16px 18px}
+.dk{background:var(--night);color:#eef2f5}
+.dk .stand,.dk .small{color:#a9b8c4}
+.dk .kick{color:#8fc1dc}
+.dk .rule{border-color:#eef2f5}
+.dk .lab{color:#8fc1dc}
+/* photos */
+.ph{margin:0;position:relative;overflow:hidden;background:var(--pale)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:7px 10px;font-size:12.5px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.ph.miss img{display:none}
+.ph.miss::before{content:attr(data-alt);position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font:600 16px Inter,sans-serif;color:var(--mute)}
+/* footer */
+#foot{position:absolute;left:64px;right:64px;bottom:18px;display:flex;justify-content:space-between;gap:24px;align-items:baseline;font-size:12.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;z-index:5;pointer-events:none}
+#foot #src{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage.dark #foot{color:#8a9aa6;border-color:#26343d}
+#bar{position:absolute;left:0;top:0;height:4px;background:var(--red);transition:width .3s;z-index:6}
+/* controls */
+button{font:600 16px Inter,sans-serif;border:1.5px solid var(--ink);background:#fff;color:var(--ink);padding:8px 14px;border-radius:3px;cursor:pointer;min-height:40px}
+button:hover{background:var(--pale)}
+button.solid{background:var(--ink);color:#fff}
+button.hot{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--red);height:28px;margin:0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+svg text{font-family:Inter,sans-serif}
+/* 1 title */
+.s1{padding:0;display:none}
+.s1.on{display:block}
+.s1 .bg{position:absolute;inset:0 0 0 34%}
+.s1 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--night) 0%,rgba(16,25,30,.75) 30%,rgba(16,25,30,.1) 75%)}
+.s1 .in{position:relative;z-index:2;height:100%;padding:60px 64px 64px;display:flex;flex-direction:column;width:760px}
+.s1 h1{font-size:104px;line-height:.95;letter-spacing:-.03em;margin-top:34px}
+.s1 h1 em{font-style:italic;font-weight:500;color:#ff5a4d}
+.s1 .sub{font-size:24px;color:#cfd9e0;margin-top:22px;max-width:600px;line-height:1.35}
+.parts{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.parts div{border-top:1.5px solid #eef2f5;padding-top:10px}
+.parts b{display:block;font-size:13px;color:#8fc1dc;font-weight:600}
+.parts span{font:600 19px/1.2 "Source Serif 4",Georgia,serif}
+.tk{position:absolute;right:64px;top:150px;width:300px;background:#fff;color:var(--ink);border-radius:6px;padding:18px 20px;box-shadow:0 22px 50px rgba(0,0,0,.45);transform:rotate(-3deg);z-index:3}
+.tk p.q{font:600 21px/1.2 "Source Serif 4",Georgia,serif;padding-bottom:12px;border-bottom:1.5px dashed var(--line)}
+.tk .r{display:flex;justify-content:space-between;font-weight:700;font-size:20px;padding:9px 12px;margin-top:10px;border-radius:3px}
+.tk .y{background:var(--ink);color:#fff}.tk .n{background:var(--pale)}
+.s1 .cap{position:absolute;right:16px;bottom:58px;font-size:12px;color:#c3ccd3;z-index:3}
+/* 2 */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-content:start}
+.card .big{font:600 34px/1.05 "Source Serif 4",Georgia,serif;margin:6px 0 10px}
+.card p{font-size:17.5px}
+.card .worth{margin-top:12px;font-size:16px;font-weight:600;border-top:1px solid var(--line);padding-top:8px}
+.thesis{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:center;background:var(--night);color:#fff;padding:22px 28px;border-radius:4px;align-self:end}
+.thesis .lab{color:#ff6a5e;font-size:16px}
+.thesis p{font:600 26px/1.25 "Source Serif 4",Georgia,serif}
+/* 3 */
+.s3{grid-template-columns:290px 1fr;grid-template-rows:1fr;column-gap:40px;padding-left:0;padding-top:0}
+.s3 .ph{height:100%}
+.s3 .r{padding-top:44px;display:flex;flex-direction:column;gap:14px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.qa div{padding:12px 16px;border:1.5px solid var(--line);border-radius:4px}
+.qa .old{color:var(--mute)}
+.qa .old b{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.qa .new{background:var(--ink);color:#fff;border-color:var(--ink)}
+.qa small{display:block;font-size:13px;opacity:.8}
+.qa b{font:600 21px/1.2 "Source Serif 4",Georgia,serif;display:block;margin-top:2px}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;position:relative;padding-top:18px}
+.tl::before{content:"";position:absolute;left:6px;right:6px;top:5px;height:2px;background:var(--line)}
+.tl div{position:relative;font-size:15.5px;line-height:1.35}
+.tl div::before{content:"";position:absolute;left:0;top:-18px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.tl div:last-child::before{background:var(--red)}
+.tl b{display:block;font-size:14px;color:var(--slate)}
+.res{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;border-top:1.5px solid var(--ink);padding-top:12px;margin-top:auto}
+.res .big{font:700 76px/1 "Source Serif 4",Georgia,serif;color:var(--red)}
+/* 4 */
+.chain{display:grid;grid-template-columns:200px 1fr 30px 1fr 30px 1fr;gap:12px;align-items:stretch;height:150px}
+.step{background:var(--pale);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;border-radius:4px}
+.step .serif{font-size:23px;line-height:1.15}
+.step .n{font:600 15px Inter,sans-serif;color:var(--slate)}
+.step.hit{background:var(--ink);color:#fff}.step.hit .n{color:#ff6a5e}
+.arr{display:grid;place-items:center;color:var(--red);font-size:28px;font-weight:700}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.cols3 h3{margin-bottom:6px}
+.cols3 p{font-size:17px}
+.pull{font:500 22px/1.3 "Source Serif 4",Georgia,serif;font-style:italic;border-left:4px solid var(--red);padding-left:16px}
+/* 5 */
+.s5{padding:0}
+.s5 .bg{position:absolute;inset:0}
+.s5 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--night) 48%,rgba(16,25,30,.55) 75%,rgba(16,25,30,.3))}
+.s5 .in{position:relative;z-index:2;display:grid;grid-template-columns:1fr 360px;gap:56px;padding:44px 64px 64px;height:100%}
+.rules{display:grid;gap:12px;margin-top:18px}
+.rules div{display:grid;grid-template-columns:200px 1fr;gap:16px;border-top:1px solid #33444f;padding-top:10px;font-size:17px}
+.rules b{font:600 20px/1.2 "Source Serif 4",Georgia,serif;color:#fff}
+.pay{display:grid;grid-template-columns:repeat(3,auto);gap:4px 28px;margin-top:16px;font-size:17px;justify-content:start}
+.pay span:nth-child(-n+3){font-size:13px;color:#8fc1dc;font-weight:600}
+.s5 .tkt{align-self:center;background:#fff;color:var(--ink);border-radius:6px;padding:22px 24px;box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.s5 .tkt .q{font:600 25px/1.2 "Source Serif 4",Georgia,serif;padding-bottom:14px;border-bottom:1.5px dashed var(--line)}
+.s5 .tkt .r{display:flex;justify-content:space-between;font-weight:700;font-size:22px;padding:12px 14px;margin-top:12px;border-radius:3px}
+.s5 .tkt .y{background:var(--ink);color:#fff}.s5 .tkt .n{background:var(--pale)}
+.s5 .eq{font:700 40px/1.05 "Source Serif 4",Georgia,serif;margin-top:20px;color:#fff;text-align:center}
+.s5 .cap{position:absolute;right:16px;bottom:58px;font-size:12px;color:#c3ccd3;z-index:3}
+/* 6 */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.shot{border:1.5px solid var(--line);background:#fff;height:300px;border-radius:4px}
+.shot img{object-fit:contain}
+.shot figcaption{background:rgba(255,255,255,.92);color:var(--mute);border-top:1px solid var(--line)}
+.read{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:16px}
+.read p{font-size:16px}
+/* 7 */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.fx{background:var(--night);color:#fff;border-radius:4px;padding:16px 20px}
+.fx .serif{font-size:30px;line-height:1.15}
+.fx .lab{color:#8fc1dc}
+.ex{font-size:17px;margin-top:14px}
+.edges{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.edges p{font-size:16px}
+.sl label{display:flex;justify-content:space-between;font-size:15px;font-weight:600}
+.sc{width:100%;border-collapse:collapse;font-size:16px;margin-top:10px}
+.sc th{font-size:13px;color:var(--slate);text-align:left;font-weight:600;padding:4px 6px;border-bottom:1.5px solid var(--ink)}
+.sc td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.sc td:last-child,.sc th:last-child{text-align:right}
+/* 8 */
+.cycle{display:grid;grid-template-columns:1fr 24px 1fr 24px 1fr 24px 1fr 24px 1fr;align-items:stretch;gap:6px}
+.cycle div{background:var(--pale);padding:10px 12px;font-size:15.5px;line-height:1.3;border-radius:4px}
+.cycle div b{display:block;font-size:13px;color:var(--slate)}
+.cycle div:last-child{background:var(--ink);color:#fff}.cycle div:last-child b{color:#ff6a5e}
+.cycle .arr{font-size:22px}
+.th{display:grid;grid-template-columns:1.05fr 1fr;gap:30px}
+.th .box{border-top:1.5px solid var(--ink);padding-top:8px;margin-bottom:14px}
+.th .box p{font-size:16.5px}
+/* 9 */
+.ba{display:grid;grid-template-columns:1fr 1fr 1.45fr;gap:20px;align-items:start}
+.ba .ph{height:262px;border-radius:4px}
+.tb{width:100%;border-collapse:collapse;font-size:16px}
+.tb th{font-size:13px;color:var(--slate);text-align:left;padding:4px 8px;border-bottom:1.5px solid var(--ink)}
+.tb td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.tb td:first-child{font-weight:700}
+.tb td:last-child{color:var(--red);font-weight:600}
+.years{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;position:relative;padding-top:20px;margin-top:20px}
+.years::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--ink)}
+.years div{position:relative;font-size:15.5px;line-height:1.35}
+.years div::before{content:"";position:absolute;left:0;top:-19px;width:12px;height:12px;background:var(--ink)}
+.years div:last-child::before{background:var(--red)}
+.years b{display:block;font:700 24px/1.1 "Source Serif 4",Georgia,serif;margin-bottom:2px}
+/* 10 */
+.obw{display:grid;grid-template-columns:600px 1fr;gap:36px}
+.books{display:grid;grid-template-columns:1fr 54px 1fr;align-items:center}
+.ob{font-variant-numeric:tabular-nums;font-size:16.5px}
+.ob .t{font-size:13px;color:var(--slate);font-weight:600;margin-bottom:4px}
+.ob .h,.ob .lv{display:grid;grid-template-columns:1fr 1fr;padding:5px 10px;position:relative}
+.ob .h{font-size:12.5px;color:var(--mute);padding-bottom:2px}
+.ob .lv span{position:relative;z-index:1}
+.ob .lv i{position:absolute;right:0;top:3px;bottom:3px;border-radius:2px}
+.ob .ask{color:var(--red)}.ob .ask i{background:#fbdcd9}
+.ob .bid i{background:#d6e4ec}
+.ob .gone{color:#b3bcc3;text-decoration:line-through}.ob .gone i{background:#f1f3f5}
+.ob .mid{display:flex;justify-content:space-between;padding:7px 10px;border-block:1.5px solid var(--ink);font-weight:700;margin:3px 0}
+.books .go{text-align:center;font-size:13px;font-weight:700;color:var(--red);line-height:1.2}
+.books .go span{display:block;font-size:26px}
+.gl{display:grid;gap:9px}
+.gl div{display:grid;grid-template-columns:150px 1fr;gap:12px;border-top:1px solid var(--line);padding-top:7px;font-size:16px}
+.gl b{font:600 18px/1.2 "Source Serif 4",Georgia,serif}
+.insight{background:var(--night);color:#fff;padding:14px 22px;border-radius:4px;font:600 21px/1.3 "Source Serif 4",Georgia,serif;margin-top:16px}
+.insight .red{color:#ff6a5e}
+/* 11 */
+.ev3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.ev3 .big{font:700 46px/1 "Source Serif 4",Georgia,serif;color:var(--red);margin:4px 0 8px}
+.ev3 p{font-size:16.5px}
+.vs{display:flex;height:26px;border-radius:2px;overflow:hidden;margin:8px 0 6px;font-size:13px;font-weight:700;color:#fff}
+.vs i{display:flex;align-items:center;padding-left:8px;font-style:normal}
+.cond{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.cond div{background:var(--pale);padding:12px 14px;border-radius:4px;font-size:15.5px;line-height:1.35}
+.cond b{display:block;font:600 19px/1.2 "Source Serif 4",Georgia,serif;margin-bottom:4px}
+.cond div:last-child{background:var(--ink);color:#fff}
+/* 12 */
+.pred{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pred .serif{font-size:32px;line-height:1.1}
+.pred .p{font-size:18px;margin-top:6px}
+.pred .d{font-size:17px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--mute)}
+.pred div.hl{border-color:var(--red)}
+.flow{display:grid;grid-template-columns:auto 30px auto 30px 1fr;align-items:center;gap:10px;background:var(--night);color:#fff;border-radius:4px;padding:20px 26px;font:600 25px/1.2 "Source Serif 4",Georgia,serif}
+.flow b{color:#ff6a5e;text-align:center}
+.users{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.users p{font-size:17px}
+/* 13 */
+.s13{grid-template-rows:auto auto 1fr}
+.s13 .take{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:8px}
+.s13 .take .serif{font-size:28px;margin-bottom:6px}
+.s13 .take p{font-size:17px;color:#cfd9e0}
+.s13 .end{align-self:end;display:grid;grid-template-columns:1fr auto;align-items:end;gap:30px}
+.s13 .end .serif{font-size:74px;line-height:1}
+.s13 .end .serif em{color:#ff5a4d;font-style:italic;font-weight:500}
+.s13 .end p{font:600 30px "Source Serif 4",Georgia,serif}
+/* 14 live */
+.lv3{display:grid;grid-template-columns:286px 1fr 316px;gap:26px}
+.qrbox{display:flex;flex-direction:column;gap:8px}
+.qrbox canvas{width:264px;height:264px;border:1.5px solid var(--ink);border-radius:4px;background:#fff}
+.qurl{font-size:12.5px;color:var(--mute);overflow-wrap:anywhere}
+.pool{display:flex;flex-direction:column;gap:14px}
+.sd{border-radius:4px;padding:16px 20px;color:#fff}
+.sd.o{background:var(--ink)}.sd.e{background:var(--red)}
+.sd .top{display:flex;justify-content:space-between;align-items:baseline;font:700 36px "Source Serif 4",Georgia,serif}
+.sd p{font-size:16px;margin-top:4px;opacity:.92}
+.meter{height:14px;border-radius:2px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:#fff;transition:width .3s}
+.ctrl{border:1.5px solid var(--line);border-radius:4px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.ctrl .big{font:700 64px/1 "Source Serif 4",Georgia,serif}
+.ctrl button{padding:6px 11px;font-size:15px}
+#win{font-size:15.5px;margin:0;padding-left:20px}
+/* chrome outside the stage */
+#nav{position:fixed;right:14px;top:12px;display:flex;gap:8px;z-index:20;opacity:0;transition:opacity .3s}
+#nav:hover,body.act #nav{opacity:1}
+#nav button{background:#262b30;color:#fff;border-color:#3a4148;padding:5px 12px;font-size:14px;min-height:36px}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:#0d0f11;color:#e8ecef;font:18px/1.55 Inter,sans-serif;padding:16px max(5vw,16px) 40px;display:none;z-index:15;border-top:3px solid var(--red)}
+#notes.on{display:block}
+#hint{position:fixed;left:14px;top:14px;color:#9aa4ad;font:13px Inter,sans-serif;z-index:20;transition:opacity .5s;background:#16191ccc;padding:6px 10px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="bar"></div>
+
+<!-- 1 Title -->
+<section class="s s1 dk" data-src="">
+  <figure class="ph bg" data-file="Cbot-close-night.jpg" data-local="cbot-night.jpg" data-w="1400" data-alt=""><img alt="Chicago Board of Trade building at night"></figure>
+  <div class="in">
+    <p class="kick">English presentation · Topic: Online World</p>
+    <h1>The Price<br>of <em>Knowing</em></h1>
+    <p class="sub">How the online world turns information into money, and money into better information.</p>
+    <div class="parts">
+      <div><b>Part 1</b><span>Information has a price</span></div>
+      <div><b>Part 2</b><span>Markets turn it into prices</span></div>
+      <div><b>Part 3</b><span>Online, prices get better</span></div>
+    </div>
+  </div>
+  <div class="tk"><p class="q">Will it rain in Shanghai tomorrow?</p><div class="r y"><span>YES</span><span class="num">63¢</span></div><div class="r n"><span>NO</span><span class="num">37¢</span></div></div>
+  <p class="cap">Chicago Board of Trade at night · Daniel Schwen / Wikimedia Commons</p>
+</section>
+
+<!-- 2 Question -->
+<section class="s" data-src="Co-location: exchanges rent rack space next to their matching engines so traders receive data sooner.">
+  <div><p class="kick">Introduction</p><h2>What is one piece of information worth?</h2><p class="stand">If you knew something before everyone else, how much would it be worth? In markets the honest answer is: often a lot of money. Information comes in three flavours.</p></div>
+  <div style="display:grid;grid-template-rows:auto auto;gap:22px;align-content:space-between">
+    <div class="cards3">
+      <div class="card rule"><p class="lab">Speed</p><p class="big">A few microseconds</p><p>Trading firms pay exchanges to place their computers right next to the matching engine (“co-location”), only to see new prices a tiny bit sooner than everyone else.</p><p class="worth">Worth: a small edge on millions of trades</p></div>
+      <div class="card rule"><p class="lab">Judgment</p><p class="big">A smarter question</p><p>In 2024, one trader asked voters a slightly different question from the pollsters. That one idea told him something the whole market had missed.</p><p class="worth">Worth: tens of millions of dollars (next slide)</p></div>
+      <div class="card rule"><p class="lab">Being there</p><p class="big">Seeing it first</p><p>A farmer who sees the clouds, a shop owner who sees customers queue: ordinary local knowledge that nobody else has yet.</p><p class="worth">Worth: better plans, and better prices for all</p></div>
+    </div>
+    <div class="thesis"><p class="lab">Today's idea</p><p>Online, information can be priced, traded and turned into profit. And every time someone profits from it, the market gets a little smarter.</p></div>
+  </div>
+</section>
+
+<!-- 3 French whale -->
+<section class="s s3" data-src="Sources: Chainalysis via The Block (Nov 2024); Wall Street Journal via Entrepreneur and Casino.org; The Free Press. Photo: Tom Arthur / Wikimedia Commons.">
+  <figure class="ph" data-file="Voting_United_States.jpg" data-local="polling-place.jpg" data-w="900" data-alt="US polling place">
+    <img alt="US polling place sign">
+    <figcaption>US polling place, California · Tom Arthur / Wikimedia Commons</figcaption>
+  </figure>
+  <div class="r">
+    <div><p class="kick" style="margin-bottom:8px">Part 1 · Information has a price</p><h2>The French Whale</h2><p class="stand" style="margin-top:6px">2024 US presidential election. The polls said it was too close to call. One French trader, known only as “Théo”, did not believe them.</p></div>
+    <div class="qa">
+      <div class="old"><small>What normal polls ask</small><b>“Who are you voting for?”</b></div>
+      <div class="new"><small>What Théo asked</small><b>“Who are your neighbors voting for?”</b></div>
+    </div>
+    <p style="font-size:16.5px">Why it works: some voters hide their own choice from a pollster (the “shy voter” effect), but they happily describe the people around them. The answer leaks their real view.</p>
+    <div class="tl">
+      <div><b>Summer 2024</b>Studies US polls and decides they lean too far one way.</div>
+      <div><b>Autumn</b>Pays a polling firm for his own surveys in Pennsylvania, Michigan and Wisconsin.</div>
+      <div><b>Before 5 Nov</b>Bets more than $30 million of his own money on Polymarket, using 11 accounts.</div>
+      <div><b>After the vote</b>His side wins. The market pays out.</div>
+    </div>
+    <div class="res"><span class="big num">$78.7M</span><div><p style="font-size:17px"><b>Estimated net profit</b> (Chainalysis). Other estimates reach about $85M.</p><p style="font:600 22px/1.25 'Source Serif 4',Georgia,serif;margin-top:4px">Not luck. Better information, priced online.</p></div></div>
+  </div>
+</section>
+
+<!-- 4 Hayek -->
+<section class="s" data-src="F. A. Hayek, “The Use of Knowledge in Society”, American Economic Review, 1945. Photo: tin, Wikimedia Commons.">
+  <div><p class="kick">Part 1 · Information has a price</p><h2>A price is a message</h2><p class="stand">Economist Friedrich Hayek (1945): the knowledge an economy needs is scattered across millions of people. No planner can ever collect it all. Prices can.</p></div>
+  <div style="display:grid;gap:22px;align-content:start">
+    <div class="chain">
+      <figure class="ph" data-file="Tin-2.jpg" data-local="tin.jpg" data-w="500" data-alt="Tin" style="border-radius:4px"><img alt="A drop of tin metal"><figcaption>Tin</figcaption></figure>
+      <div class="step"><span class="n">Somewhere far away</span><p class="serif">A tin mine closes, or a new use for tin appears</p></div>
+      <div class="arr">→</div>
+      <div class="step"><span class="n">The signal</span><p class="serif">The price of tin goes up</p></div>
+      <div class="arr">→</div>
+      <div class="step hit"><span class="n">Everywhere else</span><p class="serif">Factories use less tin and look for substitutes. They never needed to know why.</p></div>
+    </div>
+    <div class="cols3">
+      <div class="rule"><h3>It carries information</h3><p>One number sums up what millions of buyers and sellers know about supply, demand and the future.</p></div>
+      <div class="rule"><h3>It creates incentives</h3><p>A higher price rewards anyone who saves the scarce thing, finds more of it, or makes a replacement.</p></div>
+      <div class="rule"><h3>It coordinates, with no boss</h3><p>Nobody gives orders, yet millions of people move in the right direction at the same time.</p></div>
+    </div>
+    <p class="pull">Hayek compared the price system to a telecommunications network: it passes on only the signal that matters. Prediction markets use this same machine for future events.</p>
+  </div>
+</section>
+
+<!-- 5 Simplest market -->
+<section class="s s5 dk" data-src="Example contract for teaching. Photo: Hurricane Isabel from the ISS, NASA (public domain) / Wikimedia Commons.">
+  <figure class="ph bg" data-file="Hurricane_Isabel_from_ISS.jpg" data-local="hurricane.jpg" data-w="1600" data-alt=""><img alt="Storm clouds seen from space"></figure>
+  <div class="in">
+    <div>
+      <p class="kick">Part 2 · Markets turn information into prices</p>
+      <h2>The simplest market: a one-dollar question</h2>
+      <p class="stand">An online prediction market sells contracts on future events. Each contract is a <b style="color:#fff">binary option</b>: it pays $1 if the event happens and $0 if it does not.</p>
+      <div class="rules">
+        <div><b>Price = probability</b><span>YES at 63¢ means traders, together, see a 63% chance of rain.</span></div>
+        <div><b>YES + NO = $1</b><span>One YES plus one NO always pays exactly $1, so the two prices add up to about $1.</span></div>
+        <div><b>Trade any time</b><span>You can sell before the event. The price moves with every piece of news.</span></div>
+        <div><b>No bookmaker</b><span>Traders set the price with each other on an exchange. Nobody “sets the odds”.</span></div>
+      </div>
+      <div class="pay"><span>Buy YES at 63¢</span><span>If it rains</span><span>If it doesn't</span><span>Cost 63¢</span><span class="num" style="color:#7fd3a8;font-weight:700">+37¢</span><span class="num" style="color:#ff6a5e;font-weight:700">−63¢</span></div>
+    </div>
+    <div style="align-self:center">
+      <div class="tkt"><p class="q">Will it rain in Shanghai tomorrow?</p><div class="r y"><span>YES</span><span class="num">63¢</span></div><div class="r n"><span>NO</span><span class="num">37¢</span></div><p class="small" style="margin-top:12px">Right: you get $1. Wrong: you get $0.</p></div>
+      <p class="eq">Price = Probability</p>
+    </div>
+  </div>
+  <p class="cap">Hurricane Isabel from the ISS · NASA</p>
+</section>
+
+<!-- 6 Polymarket -->
+<section class="s" data-src="Screenshots: polymarket.com. Volume: The Block, “Prediction markets explode in 2025” (Dec 2025).">
+  <div><p class="kick">Part 2 · Markets turn information into prices</p><h2>This is real: Polymarket</h2><p class="stand">Real people, real money, live prices. In 2025, Kalshi and Polymarket together processed billions of dollars every month.</p></div>
+  <div>
+    <div class="shots">
+      <figure class="ph shot" data-local="polymarket-1.png" data-alt="Add your screenshot: img/polymarket-1.png"><img alt="Polymarket market page"><figcaption>polymarket.com</figcaption></figure>
+      <figure class="ph shot" data-local="polymarket-2.png" data-alt="Add your screenshot: img/polymarket-2.png"><img alt="Polymarket market list"><figcaption>polymarket.com</figcaption></figure>
+    </div>
+    <div class="read">
+      <div class="rule"><h3>The big %</h3><p>The YES price. 63% means a contract costs 63¢.</p></div>
+      <div class="rule"><h3>The chart</h3><p>How beliefs changed. Every jump is news arriving.</p></div>
+      <div class="rule"><h3>Volume</h3><p>How much money stands behind the price.</p></div>
+      <div class="rule"><h3>Buy / Sell</h3><p>Anyone can trade if they think the % is wrong.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 Profit -->
+<section class="s" data-src="Expected value of a binary contract: probability × $1 − price paid. Examples are for teaching.">
+  <div><p class="kick">Part 2 · Markets turn information into prices</p><h2>How information becomes profit</h2><p class="stand">You only make money from the gap between what you know and what the market already believes.</p></div>
+  <div class="two">
+    <div>
+      <div class="fx"><p class="lab">The one formula to remember</p><p class="serif">Expected profit = your probability − market price</p></div>
+      <p class="ex"><b>Example.</b> The market says YES costs 63¢. Your satellite data says the real chance of rain is 80%. Each contract pays $1 eight times out of ten, so it is worth 80¢ to you. You pay 63¢, so you expect <b class="red">+17¢</b>. Trade it 100 times and you expect about <b>+$17</b>.</p>
+      <div class="edges">
+        <div class="rule"><h3>Edge 1: better information</h3><p>Data others do not have yet, like Théo's neighbor survey.</p></div>
+        <div class="rule"><h3>Edge 2: better judgment</h3><p>The same data, read with a better model or a cooler head.</p></div>
+      </div>
+      <p style="font-size:16px;margin-top:14px"><b>Careful:</b> if you are wrong, the same formula makes you lose. Markets reward being right, not being confident.</p>
+    </div>
+    <div>
+      <div class="panel sl">
+        <label for="m">Market price (YES) <span class="num" id="mv">63¢</span></label>
+        <input type="range" id="m" min="1" max="99" value="63">
+        <label for="b" style="margin-top:6px">Your probability <span class="num" id="bv">80%</span></label>
+        <input type="range" id="b" min="1" max="99" value="80">
+        <svg id="ruler" viewBox="0 0 560 96" width="100%" height="96" role="img" aria-label="Market price versus your probability"></svg>
+        <p style="font-size:16px" id="side"></p>
+        <p class="serif" style="font-size:28px" id="fx"></p>
+      </div>
+      <table class="sc">
+        <thead><tr><th>You think the chance is</th><th>Best move</th><th>Expected profit</th></tr></thead>
+        <tbody>
+          <tr><td>80% (more than 63%)</td><td>Buy YES at 63¢</td><td class="num red">+17¢</td></tr>
+          <tr><td>63% (same as market)</td><td>Do nothing</td><td class="num">0¢</td></tr>
+          <tr><td>40% (less than 63%)</td><td>Buy NO at 37¢</td><td class="num red">+23¢</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- 8 Price discovery -->
+<section class="s" data-src="Kyle, Econometrica (1985); Grossman and Stiglitz, American Economic Review (1980). The chart is an illustration.">
+  <div><p class="kick">Part 2 · Markets turn information into prices</p><h2>Trading is talking: how prices discover the truth</h2><p class="stand"><b style="color:var(--ink)">Price discovery</b> is the process by which trading turns scattered, private information into one public price.</p></div>
+  <div style="display:grid;gap:18px;align-content:start">
+    <div class="cycle">
+      <div><b>1 · News</b>A storm appears on the satellite map. Only a few people notice.</div><span class="arr">→</span>
+      <div><b>2 · Informed trades</b>They buy YES, because 63¢ now looks cheap.</div><span class="arr">→</span>
+      <div><b>3 · Order flow</b>Buy orders use up the cheapest sellers. The price climbs.</div><span class="arr">→</span>
+      <div><b>4 · Everyone sees</b>Other traders notice the rise and rethink their own view.</div><span class="arr">→</span>
+      <div><b>5 · New price</b>Trading stops when no one has an edge left: about 78¢.</div>
+    </div>
+    <div class="th">
+      <svg id="pd" viewBox="0 0 600 270" width="100%" height="270" role="img" aria-label="Price path after news"></svg>
+      <div>
+        <div class="box"><h3>Kyle (1985): every order leaks a little</h3><p>Informed traders try to hide among ordinary “noise” traders. But each buy still pushes the price a bit, so market makers learn from the order flow and adjust. Over time the private information ends up in the price.</p></div>
+        <div class="box"><h3>Grossman &amp; Stiglitz (1980): the paradox</h3><p>If prices already contained all information, nobody would pay to collect it, and then prices could not contain it. So prices stay slightly imperfect, and that small gap is the reward for doing research.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 Before vs after -->
+<section class="s" data-src="Britannica, “Chicago Board of Trade”. Photos: Jeremy Kemp; Abigor / Wikimedia Commons.">
+  <div><p class="kick">Part 3 · Online, prices get better</p><h2>From shouting pits to silent servers</h2><p class="stand">For 150 years, prices were discovered by people shouting in one room. Today it happens inside computers, and anyone with a phone can join.</p></div>
+  <div>
+    <div class="ba">
+      <figure class="ph" data-file="Chicago_bot.jpg" data-local="corn-pit-1993.jpg" data-w="900" data-alt="Chicago corn pit"><img alt="Traders in the Chicago corn pit"><figcaption>Before: Chicago corn pit, 1993 · Jeremy Kemp</figcaption></figure>
+      <figure class="ph" data-file="Servers_in_a_Rack.jpg" data-local="servers.jpg" data-w="700" data-alt="Servers"><img alt="Servers in a rack"><figcaption>After: servers in a data center · Abigor</figcaption></figure>
+      <table class="tb">
+        <thead><tr><th></th><th>In the pit</th><th>Online</th></tr></thead>
+        <tbody>
+          <tr><td>Who</td><td>Members with a seat</td><td>Anyone, anywhere</td></tr>
+          <tr><td>Speed</td><td>Seconds to minutes</td><td>Milliseconds</td></tr>
+          <tr><td>Cost</td><td>High fees, brokers</td><td>Almost zero</td></tr>
+          <tr><td>Who sees prices</td><td>People in the room</td><td>Everyone, live</td></tr>
+                  </tbody>
+      </table>
+    </div>
+    <div class="years">
+      <div><b>1848</b>Chicago Board of Trade founded; trading by open outcry in “pits”.</div>
+      <div><b>1971</b>NASDAQ starts as the first electronic stock market.</div>
+      <div><b>1992</b>Chicago futures trading begins on the Globex electronic system.</div>
+      <div><b>2015</b>CME closes most of its futures pits. Screens win.</div>
+      <div><b>Today</b>Prediction markets: one global order book in your pocket.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 Order book -->
+<section class="s" data-src="Example order book for teaching. Matching rule: price-time priority, used by most electronic exchanges.">
+  <div><p class="kick">Part 3 · Online, prices get better</p><h2>Inside the order book: where price discovery happens</h2><p class="stand">An order book is a public list of everyone who wants to buy (bids) and everyone who wants to sell (asks). A computer matches them: best price first, then first come, first served.</p></div>
+  <div>
+    <div class="obw">
+      <div class="books">
+        <div class="ob"><p class="t">Before</p><div class="h"><span>Price</span><span>Contracts</span></div>
+          <div class="lv ask"><i style="width:60%"></i><span>66¢</span><span>30</span></div>
+          <div class="lv ask"><i style="width:40%"></i><span>65¢</span><span>20</span></div>
+          <div class="lv ask"><i style="width:83%"></i><span>64¢</span><span>50</span></div>
+          <div class="mid"><span>Spread</span><span>2¢</span></div>
+          <div class="lv bid"><i style="width:67%"></i><span>62¢</span><span>40</span></div>
+          <div class="lv bid"><i style="width:42%"></i><span>61¢</span><span>25</span></div>
+          <div class="lv bid"><i style="width:100%"></i><span>60¢</span><span>60</span></div>
+        </div>
+        <p class="go"><span>→</span>Buy 60 now</p>
+        <div class="ob"><p class="t">After</p><div class="h"><span>Price</span><span>Contracts</span></div>
+          <div class="lv ask"><i style="width:60%"></i><span>66¢</span><span>30</span></div>
+          <div class="lv ask"><i style="width:20%"></i><span>65¢</span><span>10</span></div>
+          <div class="lv ask gone"><i style="width:0"></i><span>64¢</span><span>0</span></div>
+          <div class="mid"><span>Last trade</span><span class="red">65¢</span></div>
+          <div class="lv bid"><i style="width:67%"></i><span>62¢</span><span>40</span></div>
+          <div class="lv bid"><i style="width:42%"></i><span>61¢</span><span>25</span></div>
+          <div class="lv bid"><i style="width:100%"></i><span>60¢</span><span>60</span></div>
+        </div>
+      </div>
+      <div class="gl">
+        <div><b>Limit order</b><span>“I'll buy at 62¢ or less.” It waits in the book and gives others someone to trade with.</span></div>
+        <div><b>Market order</b><span>“Buy now, at the best price.” It trades at once and can move the price.</span></div>
+        <div><b>Spread</b><span>Gap between best bid and best ask (62¢ vs 64¢). Narrow spread = cheap, efficient trading.</span></div>
+        <div><b>Depth</b><span>How many contracts wait at each price. A deep book means big orders move the price less.</span></div>
+      </div>
+    </div>
+    <p class="insight">The buyer of 60 “walks the book”: 50 at 64¢, then 10 at 65¢. <span class="red">The new price, 65¢, now carries that buyer's information.</span></p>
+  </div>
+</section>
+
+<!-- 11 Efficiency -->
+<section class="s" data-src="Galton, “Vox Populi”, Nature, 1907. Berg, Nelson and Rietz, International Journal of Forecasting, 2008. Fama, Journal of Finance, 1970. Election volume: The Block.">
+  <div><p class="kick">Part 3 · Online, prices get better</p><h2>More people, better prices</h2><p class="stand">Théo sat in Paris and traded on voters in Pennsylvania. Online, anyone anywhere can add what they know. On that one 2024 election question, nearly $3.7 billion was traded.</p></div>
+  <div>
+    <div class="ev3">
+      <div class="rule"><p class="lab">1906 · The wisdom of crowds</p><p class="big num">0.8% off</p><p>About 800 people at an English country fair guessed the weight of an ox. The middle guess was 1,207 lb. The real weight: 1,198 lb.</p></div>
+      <div class="rule"><p class="lab">1988–2004 · Markets vs polls</p><p class="big num">74%</p><div class="vs"><i style="width:74%;background:var(--red)">Market closer</i><i style="width:26%;background:var(--slate)">Polls</i></div><p>The Iowa Electronic Markets were compared with 964 polls. The market was closer to the real result 74% of the time.</p></div>
+      <div class="rule"><p class="lab">1970 · Efficient markets</p><p class="big">Fast</p><p>Eugene Fama: in an efficient market, prices quickly reflect all available information. To beat it, you need something new.</p></div>
+    </div>
+    <div class="cond">
+      <div><b>Diversity</b>Online brings in more and more different people, each with a different piece.</div>
+      <div><b>Independence</b>People trade on their own data, not just by copying each other.</div>
+      <div><b>Incentive</b>Real money on the line: wrong guesses cost, so noise gets punished.</div>
+      <div><b>Aggregation</b>The order book combines every view into one price, instantly.</div>
+    </div>
+    <p class="insight">An online prediction market ticks all four boxes at once. <span class="red">That is why its price is often better than any single expert's forecast.</span></p>
+  </div>
+</section>
+
+<!-- 12 Why it matters -->
+<section class="s" data-src="Bloomberg (2026) on Kalshi and Polymarket media partnerships; Predict This (Mar 2026) on ARK Invest using Kalshi data.">
+  <div><p class="kick">Why it matters</p><h2>When prices are right, resources go to the right place</h2><p class="stand">The whole economy is a giant prediction machine. Prediction markets simply say it out loud.</p></div>
+  <div style="display:flex;flex-direction:column;justify-content:space-between">
+    <div class="pred">
+      <div class="rule"><p class="serif">Stock price</p><p class="p">predicts a company's future profits</p><p class="d">Decides which companies can raise money to grow.</p></div>
+      <div class="rule"><p class="serif">Oil futures</p><p class="p">predict tomorrow's supply and demand</p><p class="d">Decides how much oil to pump today and how much to store.</p></div>
+      <div class="rule hl" style="border-color:var(--red)"><p class="serif">Prediction market</p><p class="p">predicts future events directly</p><p class="d">Helps people plan for elections, weather, policy and more.</p></div>
+    </div>
+    <div class="flow"><span>Accurate prices</span><b>→</b><span>better decisions</span><b>→</b><span>money and resources go where they are needed most</span></div>
+    <div class="users">
+      <div class="rule"><h3>The news</h3><p>Kalshi works with CNN and CNBC; Polymarket with Dow Jones. Odds now appear next to polls.</p></div>
+      <div class="rule"><h3>Investors</h3><p>ARK Invest feeds Kalshi prices into its research as a new kind of data.</p></div>
+      <div class="rule"><h3>Everyone else</h3><p>A farmer, a firm or a city can plan with a public, live probability instead of a guess.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 Closing -->
+<section class="s s13 dk" data-src="">
+  <div><p class="kick">Conclusion</p><h2 style="font-size:40px">Three things to remember</h2></div>
+  <div class="take">
+    <div class="rule"><p class="serif">Information has a price</p><p>Knowing better, or knowing first, is worth real money. Théo's question was worth about $79 million.</p></div>
+    <div class="rule"><p class="serif">Trading turns it into prices</p><p>Every trade leaks a little information. The order book adds it all up into one public number.</p></div>
+    <div class="rule"><p class="serif">Online makes prices better</p><p>More people, more speed, lower cost: prices get closer to the truth, and resources go where they should.</p></div>
+  </div>
+  <div class="end"><p class="serif">Are you right?<br><em>And are you right first?</em></p><p>Thank you.</p></div>
+</section>
+
+<!-- 14 Q&A live market -->
+<section class="s" data-src="Coins have no real value. Bets are relayed through ntfy.sh. Winners share the whole pot in proportion to their stake.">
+  <div><p class="kick">Q&amp;A</p><h2>Q&amp;A · Last market: odd or even?</h2><p class="stand">How many questions will we get in this Q&amp;A? Scan, pick ODD or EVEN, and stake your 100 coins.</p></div>
+  <div class="lv3">
+    <div class="qrbox">
+      <canvas id="qr" width="264" height="264" aria-label="QR code to the betting page"></canvas>
+      <p class="qurl" id="qurl"></p>
+      <p class="small" id="lst">Connecting…</p>
+    </div>
+    <div class="pool">
+      <div class="sd o"><div class="top"><span>ODD</span><span class="num" id="oP">50¢</span></div><div class="meter" style="background:#3a4148"><i id="oM" style="width:50%"></i></div><p class="num" id="oT">0 people · 0 coins</p></div>
+      <div class="sd e"><div class="top"><span>EVEN</span><span class="num" id="eP">50¢</span></div><div class="meter" style="background:#f3a7a2"><i id="eM" style="width:50%"></i></div><p class="num" id="eT">0 people · 0 coins</p></div>
+      <div class="btns"><span class="small">Hand votes, 10 coins each:</span><button id="hO">+ ODD</button><button id="hE">+ EVEN</button></div>
+    </div>
+    <div class="ctrl">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lab">Questions asked</span><span class="small" id="par">0 is EVEN</span></div>
+      <div style="display:flex;align-items:center;gap:12px"><span class="big num" id="qc">0</span><button class="solid" id="q1">+1</button><button id="q0">−1</button></div>
+      <div class="btns"><button id="cl">Close betting</button><button class="hot" id="stl">Settle</button><button id="nr">New round</button></div>
+      <p id="vs" style="font-size:16px;font-weight:700;margin:0">Market open.</p>
+      <ol id="win"></ol>
+    </div>
+  </div>
+</section>
+
+<div id="foot"><span id="src"></span><span class="num" id="pg">1 / 14</span></div>
+</div></div>
+
+<div id="notes"></div>
+<div id="hint">← → to move · N notes · F fullscreen · double-click a photo to replace it</div>
+<div id="nav"><button id="pv" aria-label="Previous slide">←</button><button id="nx" aria-label="Next slide">→</button><button id="nb">Notes</button><button id="fs">Full screen</button></div>
+<input type="file" id="pick" accept="image/*" hidden>
+
+<script src="qr.js"></script>
+<script src="live.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),S=[...document.querySelectorAll('.s')],N=S.length;
+const NOTES=[
+'"Good morning everyone. Today I want to talk about something we all have every day, but rarely think of as money: information. My talk has three parts: information has a price, markets turn it into prices, and the online world makes those prices better."',
+'"If you knew something before everyone else, how much would it be worth? It can be speed, like traders paying to sit next to the exchange computer. It can be judgment, a smarter question. Or it can be simply being there first. Today\'s idea: online, information can be priced and traded, and that makes the market smarter."',
+'"In 2024 the polls said the US election was too close to call. A French trader called Théo didn\'t trust them. He paid for his own surveys, but asked: who are your NEIGHBORS voting for? People hide their own choice but talk about their neighbors. He bet more than 30 million dollars, and analysts estimate he made about 78.7 million. Not luck: better information."',
+'"Why can information be worth money at all? Hayek\'s answer: knowledge is scattered. If a tin mine closes, factories don\'t need to know why. They see the price go up and use less. A price carries information, creates incentives and coordinates millions of people without a boss."',
+'"A prediction market is the simplest version of this. A contract pays 1 dollar if the event happens and 0 if not. So a price of 63 cents means a 63 percent chance. YES plus NO equals one dollar, you can trade any time, and there is no bookmaker: traders set the price together."',
+'"And this is not just theory. This is Polymarket. The big percentage is the price, the chart shows how beliefs moved with the news, and the volume shows how much money is behind it."',
+'"So how does information turn into profit? Expected profit equals your probability minus the market price. If you think 80 percent and the market says 63, you expect 17 cents per contract. (Move the slider.) If you think it\'s less likely, you buy NO instead. But careful: if you\'re wrong, the same formula makes you lose."',
+'"When you trade, you also talk. A storm appears, a few people buy, the price climbs, others notice and update, until nobody has an edge left. Kyle showed that every order leaks a little information. Grossman and Stiglitz showed prices can never be perfect, because then nobody would pay to research. That small gap is the reward for knowing better."',
+'"Where does all this happen? For 150 years, in a room full of people shouting. Since 2015 most Chicago pits are closed. Online, anyone can join, almost for free, at millisecond speed, and everyone sees the same prices."',
+'"Here is the heart of it: the order book. Buyers on the bottom, sellers on top. If someone buys 60 contracts right now, they take 50 at 64 cents and 10 at 65. The price moves to 65, and that new price now carries the buyer\'s information."',
+'"Why do more people make better prices? In 1906 about 800 people guessed the weight of an ox; the middle guess was less than one percent off. The Iowa markets beat 964 polls 74 percent of the time. A crowd is smart when it is diverse, independent, has money on the line, and has a way to combine views. Online, the order book does that instantly."',
+'"Why does this matter? Stock prices decide which firms get money. Oil futures decide how much oil we pump. Prediction markets help us plan for events, and the news and investors already use them. Accurate prices lead to better decisions, and resources go where they are needed most."',
+'"Three things to remember: information has a price, trading turns it into prices, and online makes prices better. So: are you right, and are you right first? Thank you."',
+'"Before your questions, one last market. Scan the code: will the number of questions be odd or even?" (Wait a minute. Press Close betting before the first question. Press +1 for each question. Press Settle twice at the end.)'
+];
+let cur=0;
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${k})`}
+addEventListener('resize',fit);fit();
+let idle;addEventListener('mousemove',()=>{document.body.classList.add('act');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.remove('act'),2000)});
+setTimeout(()=>{$('hint').style.opacity=0},6000);
+function go(i){
+  cur=Math.max(0,Math.min(N-1,i));
+  S.forEach((s,j)=>s.classList.toggle('on',j===cur));
+  stage.classList.toggle('dark',S[cur].classList.contains('dk'));
+  $('src').textContent=S[cur].dataset.src||'The Price of Knowing';
+  $('pg').textContent=`${cur+1} / ${N}`;
+  $('bar').style.width=`${(cur+1)/N*100}%`;
+  $('notes').innerHTML=`<div style="color:#9aa4ad;font-size:14px;margin-bottom:6px">Slide ${cur+1} of ${N} · speaker notes</div>`;
+  $('notes').append(document.createTextNode(NOTES[cur]||''));
+  if(location.hash!=='#s'+(cur+1))history.replaceState(null,'','#s'+(cur+1));
+}
+const h=parseInt((location.hash||'').replace('#s',''),10);
+go(isNaN(h)?0:h-1);
+$('pv').onclick=()=>go(cur-1);$('nx').onclick=()=>go(cur+1);
+const toggleNotes=()=>$('notes').classList.toggle('on');
+const full=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('nb').onclick=toggleNotes;$('fs').onclick=full;
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+  else if(e.key==='n'||e.key==='N')toggleNotes();
+  else if(e.key==='f'||e.key==='F')full();
+});
+
+/* photos: local img/ first, then Wikimedia Commons, then a text placeholder */
+const pick=$('pick');let target=null;
+document.querySelectorAll('.ph[data-file],.ph[data-local]').forEach(f=>{
+  const img=f.querySelector('img'),key='img:'+(f.dataset.local||f.dataset.file);
+  const remote=f.dataset.file?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.dataset.file)}?width=${f.dataset.w||1200}`:null;
+  const tries=[f.dataset.local&&('img/'+f.dataset.local),remote].filter(Boolean);
+  let saved=null;try{saved=localStorage.getItem(key)}catch(e){}
+  if(saved)tries.unshift(saved);
+  img.onerror=()=>{const n=tries.shift();n?img.src=n:f.classList.add('miss')};
+  img.onload=()=>f.classList.remove('miss');
+  img.src=tries.shift();
+  f.addEventListener('dblclick',()=>{target=f;pick.click()});
+});
+pick.onchange=()=>{
+  const file=pick.files[0];if(!file||!target)return;
+  const r=new FileReader();
+  r.onload=()=>{target.querySelector('img').src=r.result;try{localStorage.setItem('img:'+(target.dataset.local||target.dataset.file),r.result)}catch(e){}};
+  r.readAsDataURL(file);pick.value='';
+};
+
+/* slide 7: edge ruler */
+const m=$('m'),b=$('b');
+function ruler(){
+  const mv=+m.value,bv=+b.value,X=v=>20+v/100*520,lo=Math.min(mv,bv),hi=Math.max(mv,bv);
+  let s=`<line x1="20" x2="540" y1="56" y2="56" stroke="#121212" stroke-width="2"/>`;
+  for(let v=0;v<=100;v+=20)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="51" y2="61" stroke="#121212" stroke-width="1.5"/><text x="${X(v)}" y="82" font-size="13" text-anchor="middle" fill="#55606a">${v}%</text>`;
+  s+=`<rect x="${X(lo)}" y="47" width="${X(hi)-X(lo)}" height="18" fill="#e3120b" opacity=".85"/>`;
+  const lab=(v,t,y,c,a)=>`<circle cx="${X(v)}" cy="56" r="7" fill="${c}" stroke="#fff" stroke-width="2.5"/><text x="${Math.max(40,Math.min(520,X(v)))}" y="${y}" font-size="14" font-weight="700" text-anchor="middle" fill="${c}">${t} ${v}${a}</text>`;
+  s+=lab(mv,'Market',18,'#2e6f8e','¢')+lab(bv,'You',36,'#121212','%');
+  $('ruler').innerHTML=s;
+  const e=bv-mv;
+  $('mv').textContent=mv+'¢';$('bv').textContent=bv+'%';
+  $('fx').textContent=e===0?'No edge: 0¢':`Expected profit: +${Math.abs(e)}¢ per contract`;
+  $('side').textContent=e>0?`You think it is more likely than the market: buy YES at ${mv}¢.`:e<0?`You think it is less likely: buy NO at ${100-mv}¢.`:'You agree with the market: no edge, so no trade.';
+}
+m.oninput=b.oninput=ruler;ruler();
+
+/* slide 8: illustrative price path */
+{
+  const P=[63,63,63,63,64,66,69,71,72,74,75,76,77,77,78,78,78,78,78,78],W=600,H=270,l=44,r=16,t=16,bt=40;
+  const X=i=>l+i*(W-l-r)/(P.length-1),Y=v=>t+(85-v)/(85-55)*(H-t-bt);
+  let s='';
+  for(const v of [55,65,75,85])s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e3ecf0" stroke-width="1.5"/><text x="${l-8}" y="${Y(v)+4}" font-size="13" text-anchor="end" fill="#55606a">${v}¢</text>`;
+  s+=`<rect x="${X(4)}" y="${t}" width="${X(14)-X(4)}" height="${H-t-bt}" fill="#e3ecf0" opacity=".6"/>`;
+  s+=`<polyline fill="none" stroke="#121212" stroke-width="3.5" stroke-linejoin="round" points="${P.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+  s+=`<line x1="${X(3.5)}" x2="${X(3.5)}" y1="${t}" y2="${H-bt}" stroke="#e3120b" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=`<text x="${X(3.5)+6}" y="${H-bt-8}" font-size="13" font-weight="700" fill="#e3120b">News arrives</text>`;
+  s+=`<text x="${X(9)}" y="${t+14}" font-size="13" font-weight="600" text-anchor="middle" fill="#2e6f8e">Informed buying</text>`;
+  s+=`<text x="${X(19)}" y="${Y(78)-12}" font-size="13" font-weight="700" text-anchor="end" fill="#121212">New price 78¢</text>`;
+  s+=`<text x="${X(0)}" y="${Y(63)-10}" font-size="13" fill="#55606a">63¢</text>`;
+  s+=`<text x="${l}" y="${H-12}" font-size="13" fill="#55606a">Time →</text>`;
+  $('pd').innerHTML=s;
+}
+
+/* live class market (QR + ntfy.sh) */
+const LV=window.LIVE,mk=window.makeQR;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let topic=new URLSearchParams(location.search).get('t')||store.get('pok-topic')||(LV?LV.newTopic():'');
+store.set('pok-topic',topic);
+let qc=+(store.get('pok-q-'+topic)||0),evs=[],seen=new Set(),es=null,arm=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawQR(){
+  const url=new URL('vote.html?t='+topic,location.href).href,cv=$('qr'),c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,264,264);
+  $('qurl').textContent=location.protocol==='file:'?'Put this folder on GitHub Pages, then the QR code will work.':url.replace(/^https?:\/\//,'');
+  if(!mk)return;
+  const mtx=mk(url,'M'),n=mtx.length,s=Math.floor(264/(n+8)),o=Math.floor((264-s*n)/2);
+  c.fillStyle='#121212';
+  mtx.forEach((row,r)=>row.forEach((d,k)=>{if(d)c.fillRect(o+k*s,o+r*s,s,s)}));
+}
+function renderLive(){
+  const st=LV?LV.tally(evs):null,T=st?st.totals:{ODD:{coins:0,people:0},EVEN:{coins:0,people:0}},pot=T.ODD.coins+T.EVEN.coins;
+  const pO=pot?Math.round(T.ODD.coins/pot*100):50,mult=k=>T[k].coins?`pays ×${(pot/T[k].coins).toFixed(2)}`:'no bets yet';
+  const ppl=n=>`${n} ${n===1?'person':'people'}`;
+  $('oP').textContent=pO+'¢';$('eP').textContent=(100-pO)+'¢';$('oM').style.width=pO+'%';$('eM').style.width=(100-pO)+'%';
+  $('oT').textContent=`${ppl(T.ODD.people)} · ${T.ODD.coins} coins · ${mult('ODD')}`;
+  $('eT').textContent=`${ppl(T.EVEN.people)} · ${T.EVEN.coins} coins · ${mult('EVEN')}`;
+  $('qc').textContent=qc;$('par').textContent=`${qc} is ${qc%2?'ODD':'EVEN'}`;
+  $('stl').textContent=arm?'Click again':'Settle';
+  if(st&&st.settle){
+    $('vs').textContent=`${st.settle.count} questions: ${st.settle.result} wins! Pot: ${pot} coins.`;$('vs').style.color='var(--red)';
+    $('win').innerHTML=st.winners.length?st.winners.slice(0,5).map(w=>`<li>${esc(w.name||'Anonymous')}: ${w.stake} → <b>${w.payout}</b> coins</li>`).join(''):'<li>No winners this round.</li>';
+  }else{$('vs').style.color='';$('win').innerHTML='';$('vs').textContent=st&&st.closed?'Betting closed. Q&A time!':'Market open. Scan to bet.'}
+}
+function connect(){
+  if(es)es.close();evs=[];seen=new Set();renderLive();
+  if(!LV||location.protocol==='file:'){$('lst').textContent='Offline: hand votes only.';return}
+  $('lst').textContent='Connecting…';
+  es=LV.subscribe(topic,msg=>{if(seen.has(msg.id))return;seen.add(msg.id);evs.push(msg);renderLive()},ok=>{$('lst').textContent=ok?'● Live':'Reconnecting… (hand votes still work)'});
+}
+const send=o=>LV&&LV.post(topic,o).catch(()=>{$('lst').textContent='Could not send. Check the internet connection.'});
+$('hO').onclick=()=>send({k:'bet',id:'hand-'+LV.rid(6),side:'ODD',stake:10,name:'Hand vote'});
+$('hE').onclick=()=>send({k:'bet',id:'hand-'+LV.rid(6),side:'EVEN',stake:10,name:'Hand vote'});
+$('q1').onclick=()=>{qc++;store.set('pok-q-'+topic,qc);renderLive()};
+$('q0').onclick=()=>{qc=Math.max(0,qc-1);store.set('pok-q-'+topic,qc);renderLive()};
+$('cl').onclick=()=>send({k:'close'});
+$('stl').onclick=()=>{if(!arm){arm=true;renderLive();setTimeout(()=>{arm=false;renderLive()},3000);return}arm=false;send({k:'settle',result:qc%2?'ODD':'EVEN',count:qc})};
+$('nr').onclick=()=>{topic=LV.newTopic();store.set('pok-topic',topic);qc=0;drawQR();connect()};
+drawQR();connect();
+}
+</script>
+</body>
+</html>
