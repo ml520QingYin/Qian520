@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Price of Knowing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE  work, but on stage: big, plain, confident
+   IDEA   a prediction-market contract ticket and a trading screen
+   PICTURE real photos (pits, servers, polls, tin, storm) + live demos
+   COLOUR white, ink #111418, steel #d5dbe0, alarm red #e8251a
+   TYPE   Inter Tight 700/800 display + Inter text
+   LAYOUT fixed 16:9 stage (1280x720) scaled to any screen */
+:root{--bg:#fff;--ink:#111418;--steel:#d5dbe0;--panel:#eef1f3;--red:#e8251a;--mute:#56616b;--line:#c3cbd2;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#16191c;overflow:hidden}
+body{font:20px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+#vp{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:relative;background:var(--bg);overflow:hidden;transform-origin:center center;flex:none}
+.s{position:absolute;inset:0;display:none;padding:56px 72px 64px}
+.s.on{display:grid}
+h1,h2,h3,.big{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:50px;font-weight:800;text-wrap:balance}
+h3{font-size:26px;font-weight:700}
+p{margin:0}
+.lead{font-size:24px;color:var(--mute);margin-top:12px;max-width:900px}
+.red{color:var(--red)}
+.ph{margin:0;position:relative;overflow:hidden;background:var(--steel);cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:13px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.ph.miss img{display:none}
+.ph.miss::before{content:attr(data-alt);position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:600 18px Inter,sans-serif;color:var(--mute)}
+#foot{position:absolute;left:72px;right:72px;bottom:20px;display:flex;justify-content:space-between;font-size:14px;color:var(--mute);pointer-events:none;z-index:5}
+#stage.dark #foot{color:#9aa4ad}
+#bar{position:absolute;left:0;top:0;height:5px;background:var(--red);transition:width .3s;z-index:5}
+button{font:600 18px Inter,sans-serif;border:2px solid var(--ink);background:#fff;color:var(--ink);padding:10px 18px;border-radius:6px;cursor:pointer;min-height:44px}
+button:hover{background:var(--panel)}
+button.solid{background:var(--ink);color:#fff}
+button.solid:hover{background:#2b3138}
+button.hot{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+input[type=number]{font:600 20px Inter,sans-serif;width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:6px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cap{font-size:14px;color:var(--mute)}
+/* slide 1 */
+.s1{padding:0;grid-template-columns:520px 1fr}
+.s1 .l{background:var(--ink);color:#fff;padding:72px 56px;display:flex;flex-direction:column;justify-content:space-between}
+.s1 h1{font-size:82px;font-weight:800}
+.s1 .sub{font-size:26px;color:var(--steel);margin-top:20px}
+.s1 .meta{font-size:18px;color:#9aa4ad}
+.tag{position:absolute;top:48px;right:48px;background:var(--red);color:#fff;font:800 44px "Inter Tight",sans-serif;padding:10px 20px;border-radius:6px;transform:rotate(-4deg)}
+/* slide 2 */
+.s2{background:var(--ink);color:#fff;align-content:center;padding-bottom:140px}
+.s2 .big{font-size:72px;font-weight:800;max-width:1080px;text-wrap:balance}
+.tick{position:absolute;left:0;right:0;bottom:64px;overflow:hidden;border-block:1px solid #343b42;padding:14px 0}
+.tick div{display:flex;gap:56px;width:max-content;animation:roll 40s linear infinite;font-size:20px;color:#cfd6dc}
+.tick b{color:#fff}.tick i{font-style:normal;color:var(--red)}
+@keyframes roll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tick div{animation:none}}
+/* slide 3 */
+.s3{grid-template-columns:430px 1fr;gap:48px;padding-left:0;padding-top:0;padding-bottom:0}
+.s3 .r{padding:56px 0 64px;display:flex;flex-direction:column;gap:18px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.qa div{border:2px solid var(--line);border-radius:8px;padding:18px 20px}
+.qa .old{color:var(--mute)}
+.qa .old b{text-decoration:line-through;text-decoration-color:var(--red)}
+.qa .new{border-color:var(--ink);background:var(--ink);color:#fff}
+.qa small{display:block;font-size:15px;margin-bottom:6px;opacity:.8}
+.qa b{font-size:24px;line-height:1.25;display:block}
+.res{display:flex;align-items:baseline;gap:20px;margin-top:auto}
+.res .big{font-size:96px;font-weight:800;color:var(--red)}
+/* slide 4 */
+.s4{grid-template-rows:auto 1fr auto;gap:24px}
+.chain{display:grid;grid-template-columns:240px 1fr 40px 1fr 40px 1fr;align-items:center;gap:16px}
+.chain .ph{height:240px;border-radius:8px}
+.step{background:var(--panel);border-radius:8px;padding:24px 20px;height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.step .big{font-size:30px;font-weight:700}
+.step .n{font:800 56px "Inter Tight",sans-serif;color:var(--line)}
+.step.hit{background:var(--ink);color:#fff}
+.step.hit .n{color:var(--red)}
+.arr{font:800 36px Inter,sans-serif;text-align:center;color:var(--red)}
+.quote{font:700 36px "Inter Tight",sans-serif;letter-spacing:-.02em;border-top:2px solid var(--ink);padding-top:18px}
+/* slide 5 */
+.s5{padding:0}
+.s5 .ph{position:absolute;inset:0;cursor:default}
+.s5 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,14,18,.9) 30%,rgba(10,14,18,.25))}
+.s5 .in{position:relative;z-index:2;display:grid;grid-template-columns:1fr 470px;gap:56px;padding:64px 72px 72px;align-items:center;color:#fff}
+.s5 .lead{color:#d7dde2}
+.ticket{background:#fff;color:var(--ink);border-radius:12px;padding:26px 28px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.ticket .q{font:700 28px "Inter Tight",sans-serif;line-height:1.15;padding-bottom:16px;border-bottom:2px dashed var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px 18px;border-radius:8px;font-size:24px;font-weight:700}
+.row.y{background:var(--ink);color:#fff}.row.n{background:var(--steel)}
+.ticket .cap{margin-top:14px}
+.eq{font:800 64px "Inter Tight",sans-serif;margin-top:28px}
+/* slide 6 & 7 & 10 shared */
+.two{grid-template-rows:auto 1fr;gap:22px}
+.cols{display:grid;grid-template-columns:420px 1fr;gap:44px}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;margin-top:14px}
+.box{background:var(--panel);border-radius:10px;padding:20px 22px}
+.formula{font:800 40px "Inter Tight",sans-serif;margin-top:18px}
+.formula small{display:block;font:500 17px Inter,sans-serif;color:var(--mute);margin-bottom:6px}
+svg text{font-family:Inter,sans-serif}
+.panel{border:2px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* slide 8 */
+.s8{grid-template-rows:auto 1fr;gap:26px}
+.ba{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:22px}
+.ba .ph{border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:22px}
+th,td{text-align:left;padding:16px 10px;border-bottom:1px solid var(--line)}
+th{font-size:16px;color:var(--mute);font-weight:600}
+td:first-child{font-weight:700}
+td.on{color:var(--red);font-weight:700}
+/* slide 9 */
+.book{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.ob{font-variant-numeric:tabular-nums}
+.ob .h{display:grid;grid-template-columns:1fr 1fr;font-size:14px;color:var(--mute);padding:0 12px 6px}
+.lv{display:grid;grid-template-columns:1fr 1fr;padding:7px 12px;font-size:20px;position:relative}
+.lv span{position:relative;z-index:1}
+.lv i{position:absolute;right:0;top:3px;bottom:3px;border-radius:3px}
+.ask{color:var(--red)}.ask i{background:#fbe1df}
+.bid i{background:var(--steel)}
+.mid{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;margin:6px 0;border-block:2px solid var(--ink);font-weight:700}
+.mid .big{font-size:36px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button.sel{background:var(--ink);color:#fff}
+.seg button.sel.sell{background:var(--red);border-color:var(--red)}
+.tape{font-size:17px;max-height:150px;overflow:auto}
+.tape div{padding:4px 0;border-bottom:1px solid var(--panel)}
+/* slide 11 */
+.s11{grid-template-rows:auto auto auto auto auto;align-content:space-between}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.three div{border-top:6px solid var(--ink);padding-top:16px}
+.three div:last-child{border-color:var(--red)}
+.three .big{font-size:40px;font-weight:800;margin-bottom:8px}.three p{font-size:22px}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:20px}.ex div{background:var(--panel);border-radius:10px;padding:18px 22px;font-size:22px}
+.flow{display:flex;align-items:center;gap:18px;background:var(--ink);color:#fff;border-radius:10px;padding:22px 28px;font:700 26px "Inter Tight",sans-serif;align-self:start}
+.flow b{color:var(--red)}
+.flow span{white-space:nowrap}.flow span:last-child{white-space:normal}
+/* slide 12 */
+.s12{background:var(--ink);color:#fff;align-content:center}
+.s12 .big{font-size:84px;font-weight:800;max-width:1000px}
+.s12 p{font-size:28px;color:var(--steel);margin-top:28px;max-width:860px}
+/* slide 13 */
+.vote{display:grid;grid-template-columns:1fr 1fr 360px;gap:24px;align-items:stretch}
+.side{border-radius:12px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.side.y{background:var(--ink);color:#fff}.side.n{background:var(--steel)}
+.side .big{font-size:88px;font-weight:800}
+.side button{background:transparent;color:inherit;border-color:currentColor}
+.meter{height:22px;background:var(--steel);border-radius:4px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;background:var(--red);transition:width .3s}
+/* slide 14 */
+.s14{grid-template-rows:auto 1fr;gap:20px;font-size:16px}
+.s14 ol{margin:0;padding-left:22px;columns:2;column-gap:48px}
+.s14 li{margin-bottom:10px;break-inside:avoid}
+.s14 a{color:var(--ink)}
+/* screenshots */
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.shot{border:2px solid var(--line);border-radius:10px;background:#fff;display:flex;flex-direction:column}
+.shot img{object-fit:contain;flex:1;min-height:0;background:#fff}
+.shot figcaption{position:static;background:none;color:var(--mute);border-top:1px solid var(--line)}
+/* live market */
+.lv3{display:grid;grid-template-columns:290px 1fr 320px;gap:26px}
+.qrbox{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.qrbox canvas{width:264px;height:264px;border:2px solid var(--ink);border-radius:8px;background:#fff}
+.qurl{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.pool{display:flex;flex-direction:column;gap:14px}
+.sd{border-radius:12px;padding:16px 20px}
+.sd.o{background:var(--ink);color:#fff}.sd.e{background:var(--red);color:#fff}
+.sd .top{display:flex;justify-content:space-between;align-items:baseline;font:800 34px "Inter Tight",sans-serif}
+.sd p{font-size:17px;margin-top:4px;opacity:.9}
+.ctrl .big{font-size:64px;font-weight:800}
+.ctrl button{padding:8px 12px;font-size:16px}
+#win{font-size:16px;margin:0;padding-left:20px}
+/* chrome outside the stage */
+#nav{position:fixed;right:14px;top:12px;display:flex;gap:8px;z-index:20;opacity:0;transition:opacity .3s}
+#nav:hover,body.act #nav{opacity:1}
+#nav button{background:#262b30;color:#fff;border-color:#3a4148;padding:6px 14px;font-size:15px;min-height:40px}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:#0d0f11;color:#e8ecef;font:18px/1.55 Inter,sans-serif;padding:16px max(5vw,16px) 64px;display:none;z-index:15;border-top:3px solid var(--red)}
+#notes.on{display:block}
+#notes b{color:#fff}
+#hint{position:fixed;left:14px;top:14px;transition:opacity .5s;background:#16191ccc;padding:6px 10px;border-radius:4px;color:#7d868f;font:13px Inter,sans-serif;z-index:20}
+</style>
+</head>
+<body>
+<div id="vp"><div id="stage">
+<div id="bar"></div>
+
+<!-- 1 -->
+<section class="s s1">
+  <div class="l">
+    <div>
+      <h1>The Price of Knowing</h1>
+      <p class="sub">How the online world puts a price on information</p>
+    </div>
+    <p class="meta">English presentation · Topic: Online World · Finance</p>
+  </div>
+  <figure class="ph" data-file="Cbot-close-night.jpg" data-local="cbot-night.jpg" data-w="1400" data-alt="Chicago Board of Trade building at night">
+    <img alt="Chicago Board of Trade building at night">
+    <div class="tag">63¢</div>
+    <figcaption>Chicago Board of Trade, home of futures trading since 1848 · Daniel Schwen / Wikimedia Commons</figcaption>
+  </figure>
+</section>
+
+<!-- 2 -->
+<section class="s s2">
+  <p class="big">If you knew something <span class="red">before everyone else</span>, how much would it be worth?</p>
+  <div class="tick" aria-hidden="true"><div id="tk"></div></div>
+</section>
+
+<!-- 3 -->
+<section class="s s3">
+  <figure class="ph" data-file="Voting_United_States.jpg" data-local="polling-place.jpg" data-w="1000" data-alt="US polling place sign">
+    <img alt="US polling place sign">
+    <figcaption>US polling place · Tom Arthur / Wikimedia Commons</figcaption>
+  </figure>
+  <div class="r">
+    <h2>The French Whale</h2>
+    <p class="lead" style="margin:0">2024 US election. The polls said: too close to call. One French trader, “Théo”, didn't trust them, so he ran his own survey.</p>
+    <div class="qa">
+      <div class="old"><small>Normal poll</small><b>“Who are you voting for?”</b></div>
+      <div class="new"><small>Théo's poll</small><b>“Who are your neighbors voting for?”</b></div>
+    </div>
+    <p style="font-size:21px">People hide their own choice, but they talk about their neighbors. His survey told a different story, so he bet big online, on Polymarket.</p>
+    <div class="res"><span class="big num">$78.7M</span><p style="font-size:22px"><b>estimated profit</b><br><span class="cap">Chainalysis estimate</span></p></div>
+    <p style="font-size:26px;font-weight:700">Not luck. Better information.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="s s4">
+  <div>
+    <h2>A price is a message</h2>
+    <p class="lead">Economist Friedrich Hayek, 1945: knowledge is scattered. Nobody knows everything.</p>
+  </div>
+  <div class="chain">
+    <figure class="ph" data-file="Tin-2.jpg" data-local="tin.jpg" data-w="600" data-alt="A drop of tin metal">
+      <img alt="A drop of solidified tin">
+      <figcaption>Tin · Wikimedia Commons</figcaption>
+    </figure>
+    <div class="step"><span class="n">1</span><p class="big">A tin mine closes</p></div>
+    <div class="arr">→</div>
+    <div class="step"><span class="n">2</span><p class="big">The price of tin goes up</p></div>
+    <div class="arr">→</div>
+    <div class="step hit"><span class="n">3</span><div><p class="big">Factories use less tin</p><p style="font-size:17px;color:var(--steel);margin-top:8px">They never needed to know why.</p></div></div>
+  </div>
+  <p class="quote">One number carries the knowledge of millions of people.</p>
+</section>
+
+<!-- 5 -->
+<section class="s s5">
+  <figure class="ph" data-file="Hurricane_Isabel_from_ISS.jpg" data-local="hurricane.jpg" data-w="1600" data-alt="">
+    <img alt="Storm clouds seen from space">
+    <figcaption style="z-index:3;text-align:right">Hurricane Isabel from the ISS · NASA / Wikimedia Commons</figcaption>
+  </figure>
+  <div class="in">
+    <div>
+      <h2>The simplest market</h2>
+      <p class="lead">An online prediction market asks just one question.</p>
+      <p class="eq">Price = Probability</p>
+      <p class="lead">A YES contract at 63¢ means the market sees a <b style="color:#fff">63% chance</b> of rain.</p>
+    </div>
+    <div class="ticket">
+      <p class="q">Will it rain in Shanghai tomorrow?</p>
+      <div class="row y"><span>YES</span><span class="num">63¢</span></div>
+      <div class="row n"><span>NO</span><span class="num">37¢</span></div>
+      <p class="cap">Right: you get $1. Wrong: you get $0. Example contract.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5b -->
+<section class="s two">
+  <div><h2>This is real: Polymarket</h2><p class="lead">Real people, real money, live prices. Every price on the page is a probability.</p></div>
+  <div class="shots">
+    <figure class="ph shot" data-local="polymarket-1.png" data-alt="Add your screenshot: img/polymarket-1.png">
+      <img alt="Polymarket screenshot">
+      <figcaption>Screenshot: polymarket.com</figcaption>
+    </figure>
+    <figure class="ph shot" data-local="polymarket-2.png" data-alt="Add your screenshot: img/polymarket-2.png">
+      <img alt="Polymarket screenshot">
+      <figcaption>Screenshot: polymarket.com</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="s two">
+  <div><h2>How information becomes profit</h2></div>
+  <div class="cols">
+    <div class="ctl">
+      <div class="box">
+        <label for="m">Market price (YES) <span class="num" id="mv">63¢</span></label>
+        <input type="range" id="m" min="1" max="99" value="63">
+        <label for="b">Your judgment <span class="num" id="bv">80%</span></label>
+        <input type="range" id="b" min="1" max="99" value="80">
+      </div>
+      <p class="formula"><small>Profit = Your judgment − Market's judgment</small><span id="fx">80¢ − 63¢ = +17¢</span></p>
+      <p id="side" style="font-size:20px;margin-top:6px">Buy YES at 63¢. Expected profit per contract.</p>
+      <p style="font-size:20px;margin-top:14px;font-weight:700">Know nothing new, earn nothing.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <svg id="ruler" viewBox="0 0 700 150" width="100%" height="150" role="img" aria-label="Market price versus your judgment"></svg>
+      <div class="panel">
+        <div class="btns"><button class="solid" id="play">Play 100 days</button><span id="pr" style="font-size:19px">Trade the same contract every day.</span></div>
+        <svg id="pl" viewBox="0 0 700 190" width="100%" height="190" role="img" aria-label="Profit over 100 days"></svg>
+        <p class="cap">Simulation, assuming your judgment is the true chance.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="s two">
+  <div><h2>Trading is talking</h2><p class="lead">Every buy pushes the price up, and the price tells everyone what you know.</p></div>
+  <div class="cols">
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="box"><p class="cap">Market price · Rain tomorrow</p><p class="big num" id="p7" style="font-size:110px;font-weight:800">63¢</p><p id="s7" style="font-size:20px">Market says: 63% chance of rain</p></div>
+      <div class="btns"><button class="hot" id="buy7">Buy YES</button><button id="sell7">Sell YES</button><button id="rst7">Reset</button></div>
+      <p style="font-size:22px;font-weight:700">Without saying a word, you've told everyone: rain is more likely.</p>
+    </div>
+    <svg id="ch7" viewBox="0 0 700 430" width="100%" height="430" role="img" aria-label="Price history"></svg>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="s s8">
+  <div><h2>Before vs. after online</h2></div>
+  <div class="ba">
+    <figure class="ph" data-file="Chicago_bot.jpg" data-local="corn-pit-1993.jpg" data-w="900" data-alt="Traders in the Chicago corn pit">
+      <img alt="Traders shouting in the Chicago Board of Trade corn pit">
+      <figcaption>Before: Chicago corn pit, 1993 · Jeremy Kemp / Wikimedia Commons</figcaption>
+    </figure>
+    <figure class="ph" data-file="Servers_in_a_Rack.jpg" data-local="servers.jpg" data-w="800" data-alt="Servers in a rack">
+      <img alt="Servers in a data center rack">
+      <figcaption>After: servers in a data center · Abigor / Wikimedia Commons</figcaption>
+    </figure>
+    <div>
+      <table>
+        <thead><tr><th></th><th>Before</th><th>Online</th></tr></thead>
+        <tbody>
+          <tr><td>Who</td><td>A few insiders</td><td class="on">Anyone, anywhere</td></tr>
+          <tr><td>Speed</td><td>Minutes</td><td class="on">Milliseconds</td></tr>
+          <tr><td>Cost</td><td>High</td><td class="on">Almost zero</td></tr>
+          <tr><td>How</td><td>Shouting, hand signs</td><td class="on">Order book</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:19px;margin-top:18px;color:var(--mute)">Chicago's futures pits mostly closed in 2015. The trading moved onto servers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="s two">
+  <div><h2>Try it: a live order book</h2><p class="lead">Contract: “Will it rain tomorrow?” Buyers and sellers meet automatically.</p></div>
+  <div class="book">
+    <div class="ob">
+      <div class="h"><span>Price</span><span>Contracts</span></div>
+      <div id="asks"></div>
+      <div class="mid"><span class="cap" style="font-weight:600">Last trade</span><span class="big num" id="last">63¢</span><span class="cap num" id="spr"></span></div>
+      <div id="bids"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="seg"><button id="sb" class="sel">Buy</button><button id="ss" class="sell">Sell</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <label style="font-size:16px;font-weight:600">Price (¢)<input type="number" id="op" min="1" max="99" value="65"></label>
+        <label style="font-size:16px;font-weight:600">Contracts<input type="number" id="oq" min="1" max="999" value="25"></label>
+      </div>
+      <div class="btns"><button class="solid" id="go">Place order</button><button id="rst9">Reset book</button></div>
+      <div class="panel" style="padding:10px 14px"><p class="cap">Trades</p><div class="tape num" id="tape"><div class="cap">No trades yet. Try buying at 65¢.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="s two">
+  <div><h2>More people, better prices</h2><p class="lead">Théo sat in Paris and traded on voters in Pennsylvania. On that one question, nearly <b style="color:var(--ink)">$3.7 billion</b> changed hands.</p></div>
+  <div class="cols">
+    <div class="ctl">
+      <div class="box">
+        <label for="nt">Number of traders <span class="num" id="ntv">10</span></label>
+        <input type="range" id="nt" min="0" max="6" value="2" step="1">
+        <p class="cap" style="margin-top:6px">Each trader makes a noisy guess. The market price is their average.</p>
+      </div>
+      <div class="box" style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><p class="cap">Market price</p><p class="big num" id="mp" style="font-size:44px;font-weight:800">0¢</p></div>
+        <div><p class="cap">Off from the truth</p><p class="big num red" id="er" style="font-size:44px;font-weight:800">0</p></div>
+      </div>
+      <p style="font-size:22px;font-weight:700;margin-top:16px">Millions of small opinions become one clear number.</p>
+    </div>
+    <div>
+      <svg id="cr" viewBox="0 0 700 380" width="100%" height="380" role="img" aria-label="Trader guesses and market price"></svg>
+      <p class="cap">Simulation: the true chance is 70%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="s s11">
+  <div><h2>Why it matters</h2><p class="lead">The whole economy is a giant prediction machine.</p></div>
+  <div class="three">
+    <div><p class="big">Stock price</p><p>predicts a company's future profits</p></div>
+    <div><p class="big">Oil futures</p><p>predict tomorrow's supply</p></div>
+    <div><p class="big">Prediction market</p><p>predicts future events, out loud</p></div>
+  </div>
+  <div class="ex"><div><b>A farmer</b> reads the weather market and plans the harvest.</div><div><b>A company</b> reads the policy market and plans its investment.</div></div>
+  <div class="flow"><span>Accurate prices</span><b>→</b><span>better decisions</span><b>→</b><span>money and resources go where they're needed most</span></div>
+  <p style="font-size:20px;color:var(--mute)">Even the news uses these numbers now: Kalshi works with CNN and CNBC, and Polymarket with Dow Jones.</p>
+</section>
+
+<!-- 12 -->
+<section class="s s12">
+  <p class="big">Are you right? <span class="red">And are you right first?</span></p>
+  <p>Online, every piece of information can have a price. The better and faster you know, the more it's worth, and the smarter the whole world becomes.</p>
+  <p style="color:#fff;font-weight:700;font-size:34px">Thank you.</p>
+</section>
+
+<!-- 13 -->
+<section class="s two">
+  <div><h2>Last market: odd or even?</h2><p class="lead">How many questions will we get in Q&amp;A? Scan, pick ODD or EVEN, and bet your 100 coins.</p></div>
+  <div class="lv3">
+    <div class="qrbox">
+      <canvas id="qr" width="264" height="264" aria-label="QR code to the betting page"></canvas>
+      <p class="qurl" id="qurl"></p>
+      <p class="cap" id="lst">Connecting…</p>
+    </div>
+    <div class="pool">
+      <div class="sd o"><div class="top"><span>ODD</span><span class="num" id="oP">50¢</span></div><div class="meter" style="background:#3a4148"><i id="oM" style="width:50%;background:#fff"></i></div><p class="num" id="oT">0 people · 0 coins</p></div>
+      <div class="sd e"><div class="top"><span>EVEN</span><span class="num" id="eP">50¢</span></div><div class="meter" style="background:#f3a7a2"><i id="eM" style="width:50%;background:#fff"></i></div><p class="num" id="eT">0 people · 0 coins</p></div>
+      <div class="btns"><span class="cap">Hand votes, 10 coins each:</span><button id="hO">+ ODD</button><button id="hE">+ EVEN</button></div>
+    </div>
+    <div class="panel ctrl">
+      <div class="row" style="display:flex;justify-content:space-between;align-items:baseline"><span class="cap">Questions asked</span><span class="cap" id="par">0 is EVEN</span></div>
+      <div style="display:flex;align-items:center;gap:12px"><span class="big num" id="qc">0</span><button class="solid" id="q1">+1</button><button id="q0">−1</button></div>
+      <div class="btns"><button id="cl">Close betting</button><button class="hot" id="stl">Settle</button><button id="nr">New round</button></div>
+      <p id="vs" style="font-size:17px;font-weight:700;margin:0">Market open.</p>
+      <ol id="win"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="s s14">
+  <div><h2 style="font-size:40px">Sources and image credits</h2></div>
+  <ol>
+    <li>Théo's profit estimate: Chainalysis, via The Block, Nov 2024. <a href="https://www.theblock.co/post/324996/french-polymarket-whale-us-election-profit-france-ban">theblock.co</a></li>
+    <li>“Neighbor” polls and $3.7B election market volume: The Block. Theo's neighbor surveys: WSJ, via Casino.org. <a href="https://www.casino.org/news/polymarket-whale-funded-neighbor-surveys-to-win-85m-on-trump/">casino.org</a></li>
+    <li>F. A. Hayek, “The Use of Knowledge in Society”, American Economic Review, 1945.</li>
+    <li>Media partnerships (Kalshi with CNN and CNBC, Polymarket with Dow Jones): Bloomberg, 2026. <a href="https://www.bloomberg.com/features/2026-prediction-markets-polymarket-kalshi/">bloomberg.com</a></li>
+    <li>CME closing most futures pits in 2015: Britannica, “Chicago Board of Trade”.</li>
+    <li>Photos via Wikimedia Commons: Cbot-close-night.jpg (Daniel Schwen, CC BY-SA); Voting_United_States.jpg (Tom Arthur, CC BY-SA); Tin-2.jpg; Hurricane_Isabel_from_ISS.jpg (NASA, public domain); Chicago_bot.jpg (Jeremy Kemp); Servers_in_a_Rack.jpg (Abigor).</li>
+    <li>Polymarket screenshots: polymarket.com, captured by the presenter.</li>
+    <li>Demos on slides 7, 8, 10 and 11 are simulations for teaching. The live class market uses coins with no real value, relayed through ntfy.sh.</li>
+  </ol>
+</section>
+
+<div id="foot"><span>The Price of Knowing</span><span class="num" id="pg">1 / 14</span></div>
+</div></div>
+
+<div id="notes"></div>
+<div id="hint">← → to move · N notes · F fullscreen · double-click a photo to replace it</div>
+<div id="nav"><button id="pv" aria-label="Previous slide">←</button><button id="nx" aria-label="Next slide">→</button><button id="nb">Notes</button><button id="fs">Full screen</button></div>
+<input type="file" id="pick" accept="image/*" hidden>
+
+<script src="qr.js"></script>
+<script src="live.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),S=[...document.querySelectorAll('.s')],N=S.length;
+const NOTES=[
+`<b>Title.</b> "Good morning everyone. Today I want to talk about something we all have every day but rarely think of as money: information."`,
+`<b>A question.</b> "If you knew something before everyone else, how much would it be worth? Today I'll show you that online, it can be worth millions."`,
+`<b>The French Whale.</b> "In 2024, the polls said the US election was too close to call. One French trader, 'Théo', didn't trust them. He ran his own survey with a different question: 'Who are your neighbors voting for?' People hide their own choice, but they'll talk about their neighbors. His survey told a different story, so he bet big online. Analysts estimate he made about 78.7 million dollars. He wasn't lucky. He had better information, and the online world let him turn it into money."`,
+`<b>A price is a message.</b> "Economist Friedrich Hayek said knowledge is scattered. Nobody knows everything. If tin suddenly becomes rare, factories don't need to know why. They just see the price go up, so they use less. One number carries the knowledge of millions of people."`,
+`<b>The simplest market.</b> "An online prediction market asks one question, for example: Will it rain tomorrow? If yes, you get 1 dollar. If no, you get 0. If the contract costs 63 cents, the market is saying there's a 63% chance of rain. The price IS the probability."`,
+`<b>Polymarket.</b> \"And this is not just theory. This is Polymarket, a real online prediction market. Every number you see here is a price, and every price is a probability, set by people around the world betting real money.\"`,
+`<b>Profit.</b> (Move the sliders.) "Say you check the satellite map and think the real chance is 80%. You buy at 63 cents, and on average you get 80 cents back. Profit equals your judgment minus the market's judgment. If you know nothing new, you earn nothing." (Click Play 100 days.) "Over many days, better information really does turn into money."`,
+`<b>Trading is talking.</b> (Click Buy YES a few times.) "When you buy, the price goes up: 63, then 70, then 75. Without saying a word, you've told everyone: rain is more likely. Your profit and the world's knowledge grow together."`,
+`<b>Before vs. after.</b> "Fifty years ago, trading meant hundreds of people in a hall, shouting and waving their hands. Slow, local, and only for insiders. Today it's an online order book. Buyers and sellers meet automatically, in milliseconds. Anyone, anywhere, almost for free."`,
+`<b>Order book demo.</b> (Ask a classmate for a price.) "On the top are sellers, at the bottom are buyers. If I want to buy at 65 cents, I match the cheapest sellers automatically. No shouting, no phone calls, just a computer matching prices."`,
+`<b>More people.</b> (Move the slider from 1 to 1,000.) "Théo sat in Paris and traded on voters in Pennsylvania. On that one question, nearly 3.7 billion dollars changed hands. With one trader, the price can be far from the truth. With a thousand, it gets very close. More people bring more information, and more information makes the price more accurate."`,
+`<b>Why it matters.</b> "Accurate prices lead to better decisions. A farmer plans for the weather. A company plans for policy changes. Even the news now uses these numbers. And the whole economy works the same way: stock prices predict profits, oil prices predict supply. When prices are right, money and resources go where they're needed most."`,
+`<b>Closing.</b> "Online, every piece of information can have a price. The better and faster you know, the more it's worth, and the smarter the whole world becomes. So: are you right, and are you right first? Thank you."`,
+`<b>Live market + Q&A.</b> "Before your questions, one last market. Scan the QR code. Will the number of questions in our Q&A be odd or even? You have 100 coins, bet as much as you like." (Wait about a minute. Point at the prices: "Look, the class thinks EVEN is 60% likely.") Press <b>Close betting</b> before the first question. Press <b>+1</b> for every question. At the end, press <b>Settle</b> twice and read out the winners.`,
+`<b>Sources.</b> Keep this slide for reference; no need to present it.`
+];
+let cur=0;
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${k})`}
+addEventListener('resize',fit);fit();
+let idle;addEventListener('mousemove',()=>{document.body.classList.add('act');clearTimeout(idle);idle=setTimeout(()=>document.body.classList.remove('act'),2000)});
+setTimeout(()=>{$('hint').style.opacity=0},6000);
+function go(i){
+  cur=Math.max(0,Math.min(N-1,i));
+  S.forEach((s,j)=>s.classList.toggle('on',j===cur));
+  stage.classList.toggle('dark',S[cur].matches('.s1,.s2,.s5,.s12'));
+  $('pg').textContent=`${cur+1} / ${N}`;
+  $('bar').style.width=`${(cur+1)/N*100}%`;
+  $('notes').innerHTML=`<div style="color:#9aa4ad;font-size:14px;margin-bottom:6px">Slide ${cur+1} of ${N}</div>`+NOTES[cur];
+  if(location.hash!=='#s'+(cur+1))history.replaceState(null,'','#s'+(cur+1));
+}
+const h=parseInt((location.hash||'').replace('#s',''),10);
+go(isNaN(h)?0:h-1);
+$('pv').onclick=()=>go(cur-1);$('nx').onclick=()=>go(cur+1);
+const toggleNotes=()=>$('notes').classList.toggle('on');
+const full=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('nb').onclick=toggleNotes;$('fs').onclick=full;
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+  else if(e.key==='n'||e.key==='N')toggleNotes();
+  else if(e.key==='f'||e.key==='F')full();
+});
+
+/* photos: Wikimedia Commons, with local replacement on double-click */
+const pick=$('pick');let target=null;
+document.querySelectorAll('.ph[data-file],.ph[data-local]').forEach(f=>{
+  const img=f.querySelector('img'),key='img:'+(f.dataset.local||f.dataset.file);
+  const remote=f.dataset.file?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.dataset.file)}?width=${f.dataset.w||1200}`:null;
+  const tries=[f.dataset.local&&('img/'+f.dataset.local),remote].filter(Boolean);
+  img.onerror=()=>{const n=tries.shift();n?img.src=n:f.classList.add('miss')};
+  img.onload=()=>f.classList.remove('miss');
+  let saved=null;try{saved=localStorage.getItem(key)}catch(e){}
+  if(saved)tries.unshift(saved);
+  img.src=tries.shift();
+  f.addEventListener('dblclick',()=>{target=f;pick.click()});
+});
+pick.onchange=()=>{
+  const file=pick.files[0];if(!file||!target)return;
+  const r=new FileReader();
+  r.onload=()=>{target.querySelector('img').src=r.result;try{localStorage.setItem('img:'+(target.dataset.local||target.dataset.file),r.result)}catch(e){}};
+  r.readAsDataURL(file);pick.value='';
+};
+
+/* slide 2 ticker (illustrative) */
+const TK=[['Rain in Shanghai tomorrow?','63¢'],['Fed cuts rates in March?','41¢'],['Home team wins the final?','55¢'],['New phone launches before June?','78¢'],['Oil above $90 by summer?','22¢'],['Snow on New Year\'s Day?','12¢']];
+const tk=TK.map(([q,p])=>`<span>${q} <b>YES</b> <i>${p}</i></span>`).join('');
+$('tk').innerHTML=tk+tk;
+
+/* slide 6: edge + simulation */
+const m=$('m'),b=$('b');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+function ruler(){
+  const mv=+m.value,bv=+b.value,X=v=>30+v/100*640;
+  const lo=Math.min(mv,bv),hi=Math.max(mv,bv);
+  let s=`<line x1="30" x2="670" y1="80" y2="80" stroke="#111418" stroke-width="3"/>`;
+  for(let v=0;v<=100;v+=10)s+=`<line x1="${X(v)}" x2="${X(v)}" y1="74" y2="86" stroke="#111418" stroke-width="2"/><text x="${X(v)}" y="110" font-size="15" text-anchor="middle" fill="#56616b">${v}%</text>`;
+  s+=`<rect x="${X(lo)}" y="64" width="${X(hi)-X(lo)}" height="32" fill="#e8251a" opacity=".85"/>`;
+  if(hi-lo>=8)s+=`<text x="${(X(lo)+X(hi))/2}" y="140" font-size="17" font-weight="700" text-anchor="middle" fill="#e8251a">your edge ${hi-lo}¢</text>`;
+  const lab=(v,t,y,c)=>`<circle cx="${X(v)}" cy="80" r="9" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${Math.max(70,Math.min(630,X(v)))}" y="${y}" font-size="17" font-weight="700" text-anchor="middle" fill="${c}">${t} ${v}</text>`;
+  s+=lab(mv,'Market',36,'#56616b')+lab(bv,'You',56,'#111418');
+  $('ruler').innerHTML=s;
+  const e=bv-mv;
+  $('mv').textContent=mv+'¢';$('bv').textContent=bv+'%';
+  $('fx').textContent=`${bv}¢ − ${mv}¢ = ${e>0?'+':e<0?'−':''}${Math.abs(e)}¢`;
+  $('side').textContent=e>0?`You think it's more likely: buy YES at ${mv}¢. Expected profit ${e}¢ per contract.`:e<0?`You think it's less likely: buy NO at ${100-mv}¢. Expected profit ${-e}¢ per contract.`:'You agree with the market: no edge, no trade.';
+}
+function sim(){
+  const mv=+m.value/100,bv=+b.value/100,yes=bv>=mv;let t=0;const pts=[0];
+  for(let d=0;d<100;d++){const hit=rnd()<bv;t+=yes?(hit?1-mv:-mv):(hit?-(1-mv):mv);pts.push(t)}
+  const mx=Math.max(1,...pts.map(Math.abs)),X=i=>40+i*6.4,Y=v=>95-v/mx*80;
+  let s=`<line x1="40" x2="680" y1="95" y2="95" stroke="#c3cbd2" stroke-width="2"/><text x="34" y="100" font-size="14" text-anchor="end" fill="#56616b">$0</text>`;
+  s+=`<polyline fill="none" stroke="#e8251a" stroke-width="3.5" stroke-linejoin="round" points="${pts.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+  s+=`<text x="40" y="186" font-size="14" fill="#56616b">Day 1</text><text x="680" y="186" font-size="14" text-anchor="end" fill="#56616b">Day 100</text>`;
+  $('pl').innerHTML=s;
+  const ex=Math.abs(bv-mv)*100;
+  $('pr').innerHTML=`After 100 days: <b class="num">${t>=0?'+':'−'}$${Math.abs(t).toFixed(2)}</b> <span class="cap num">(expected +$${ex.toFixed(2)})</span>`;
+}
+m.oninput=b.oninput=()=>{ruler();$('pl').innerHTML='';$('pr').textContent='Trade the same contract every day.'};
+$('play').onclick=sim;ruler();
+
+/* slide 7: price moves */
+let hist=[63];
+function draw7(){
+  const p=hist[hist.length-1],X=i=>50+i*(620/Math.max(10,hist.length-1)),Y=v=>400-v/100*370;
+  let s='';
+  for(let v=0;v<=100;v+=25)s+=`<line x1="50" x2="680" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef1f3" stroke-width="2"/><text x="40" y="${Y(v)+5}" font-size="14" text-anchor="end" fill="#56616b">${v}¢</text>`;
+  s+=`<polyline fill="none" stroke="#111418" stroke-width="4" stroke-linejoin="round" points="${hist.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+  s+=`<circle cx="${X(hist.length-1)}" cy="${Y(p)}" r="9" fill="#e8251a" stroke="#fff" stroke-width="3"/>`;
+  $('ch7').innerHTML=s;
+  $('p7').textContent=p+'¢';$('s7').textContent=`Market says: ${p}% chance of rain`;
+}
+$('buy7').onclick=()=>{hist.push(Math.min(97,hist[hist.length-1]+2+Math.round(rnd()*2)));draw7()};
+$('sell7').onclick=()=>{hist.push(Math.max(3,hist[hist.length-1]-2-Math.round(rnd()*2)));draw7()};
+$('rst7').onclick=()=>{hist=[63];draw7()};draw7();
+
+/* slide 9: order book matching */
+const A0=[[66,30],[65,20],[64,50]],B0=[[62,40],[61,25],[60,60]];
+let asks,bids,last,trades,sideBuy=true;
+function reset9(){asks=A0.map(([p,q])=>({p,q}));bids=B0.map(([p,q])=>({p,q}));last=63;trades=[];draw9()}
+function draw9(){
+  asks.sort((a,b)=>a.p-b.p);bids.sort((a,b)=>b.p-a.p);
+  const mx=Math.max(1,...asks.map(o=>o.q),...bids.map(o=>o.q));
+  const lv=(o,c)=>`<div class="lv ${c}"><i style="width:${o.q/mx*100}%"></i><span>${o.p}¢</span><span>${o.q}</span></div>`;
+  $('asks').innerHTML=asks.slice(0,4).reverse().map(o=>lv(o,'ask')).join('')||'<div class="lv cap">No sellers</div>';
+  $('bids').innerHTML=bids.slice(0,4).map(o=>lv(o,'bid')).join('')||'<div class="lv cap">No buyers</div>';
+  $('last').textContent=last+'¢';
+  $('spr').textContent=asks.length&&bids.length?`Spread ${asks[0].p-bids[0].p}¢`:'';
+  $('tape').innerHTML=trades.length?trades.slice(-8).reverse().map(t=>`<div>${t}</div>`).join(''):'<div class="cap">No trades yet. Try buying at 65¢.</div>';
+}
+function place(){
+  const p=Math.max(1,Math.min(99,Math.round(+$('op').value||0))),q0=Math.max(1,Math.min(999,Math.round(+$('oq').value||0)));
+  let q=q0;const book=sideBuy?asks:bids,ok=o=>sideBuy?o.p<=p:o.p>=p;
+  book.sort(sideBuy?(a,b)=>a.p-b.p:(a,b)=>b.p-a.p);
+  while(q>0&&book.length&&ok(book[0])){const o=book[0],n=Math.min(q,o.q);o.q-=n;q-=n;last=o.p;trades.push(`${sideBuy?'Bought':'Sold'} ${n} at ${o.p}¢`);if(!o.q)book.shift()}
+  if(q>0){const mine=sideBuy?bids:asks,ex=mine.find(o=>o.p===p);ex?ex.q+=q:mine.push({p,q});if(q===q0)trades.push(`Waiting: ${sideBuy?'buy':'sell'} ${q} at ${p}¢`)}
+  draw9();
+}
+const setSide=v=>{sideBuy=v;$('sb').classList.toggle('sel',v);$('ss').classList.toggle('sel',!v)};
+$('sb').onclick=()=>setSide(true);$('ss').onclick=()=>setSide(false);
+$('go').onclick=place;$('rst9').onclick=reset9;reset9();
+
+/* slide 10: wisdom of crowds */
+const STEPS=[1,3,10,30,100,300,1000],TRUE=.7;
+let s2=11;const r2=()=>(s2=s2*16807%2147483647)/2147483647;
+const G=[];for(let i=0;i<1000;i++){const n=Math.sqrt(-2*Math.log(r2()||1e-9))*Math.cos(2*Math.PI*r2());G.push({g:Math.min(.98,Math.max(.02,TRUE+n*.18)),y:r2()})}
+G[0].g=.44;
+function draw10(){
+  const n=STEPS[+$('nt').value],sub=G.slice(0,n),avg=sub.reduce((a,o)=>a+o.g,0)/n;
+  const X=v=>30+v*640,r=n>300?3:n>30?5:9;
+  let s=`<line x1="30" x2="670" y1="330" y2="330" stroke="#111418" stroke-width="2"/>`;
+  for(let v=0;v<=100;v+=20)s+=`<text x="${X(v/100)}" y="356" font-size="14" text-anchor="middle" fill="#56616b">${v}%</text>`;
+  s+=sub.map(o=>`<circle cx="${X(o.g).toFixed(1)}" cy="${(70+o.y*240).toFixed(1)}" r="${r}" fill="#9aa4ad" opacity="${n>300?.55:.8}"/>`).join('');
+  s+=`<line x1="${X(TRUE)}" x2="${X(TRUE)}" y1="40" y2="330" stroke="#111418" stroke-width="3" stroke-dasharray="6 6"/><text x="${X(TRUE)+8}" y="30" font-size="16" font-weight="700" fill="#111418">Truth 70%</text>`;
+  s+=`<line x1="${X(avg)}" x2="${X(avg)}" y1="40" y2="330" stroke="#e8251a" stroke-width="4"/><text x="${X(avg)-8}" y="30" font-size="16" font-weight="700" text-anchor="end" fill="#e8251a">Market ${Math.round(avg*100)}¢</text>`;
+  $('cr').innerHTML=s;
+  $('ntv').textContent=n.toLocaleString('en');
+  $('mp').textContent=Math.round(avg*100)+'¢';
+  const e=Math.abs(avg-TRUE)*100;$('er').textContent=(e<1?e.toFixed(1):Math.round(e))+' pts';
+}
+$('nt').oninput=draw10;draw10();
+
+/* live class market (QR + ntfy.sh) */
+const LV=window.LIVE,mk=window.makeQR;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let topic=new URLSearchParams(location.search).get('t')||store.get('pok-topic')||(LV?LV.newTopic():'');
+store.set('pok-topic',topic);
+let qc=+(store.get('pok-q-'+topic)||0),evs=[],seen=new Set(),es=null,arm=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawQR(){
+  const url=new URL('vote.html?t='+topic,location.href).href,cv=$('qr'),c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,264,264);
+  if(location.protocol==='file:'){$('qurl').textContent='Put this folder on GitHub Pages, then the QR code will work.'}
+  else $('qurl').textContent=url.replace(/^https?:\/\//,'');
+  if(!mk)return;
+  const m=mk(url,'M'),n=m.length,s=Math.floor(264/(n+8)),o=Math.floor((264-s*n)/2);
+  c.fillStyle='#111418';
+  m.forEach((row,r)=>row.forEach((d,k)=>{if(d)c.fillRect(o+k*s,o+r*s,s,s)}));
+}
+function renderLive(){
+  const st=LV?LV.tally(evs):null,T=st?st.totals:{ODD:{coins:0,people:0},EVEN:{coins:0,people:0}},pot=T.ODD.coins+T.EVEN.coins;
+  const pO=pot?Math.round(T.ODD.coins/pot*100):50,mult=k=>T[k].coins?`pays ×${(pot/T[k].coins).toFixed(2)}`:'no bets yet';
+  $('oP').textContent=pO+'¢';$('eP').textContent=(100-pO)+'¢';$('oM').style.width=pO+'%';$('eM').style.width=(100-pO)+'%';
+  $('oT').textContent=`${T.ODD.people} ${T.ODD.people===1?'person':'people'} · ${T.ODD.coins} coins · ${mult('ODD')}`;
+  $('eT').textContent=`${T.EVEN.people} ${T.EVEN.people===1?'person':'people'} · ${T.EVEN.coins} coins · ${mult('EVEN')}`;
+  $('qc').textContent=qc;$('par').textContent=`${qc} is ${qc%2?'ODD':'EVEN'}`;
+  $('stl').textContent=arm?'Click again':'Settle';
+  if(st&&st.settle){
+    $('vs').textContent=`${st.settle.count} questions: ${st.settle.result} wins! Pot: ${pot} coins.`;$('vs').style.color='var(--red)';
+    $('win').innerHTML=st.winners.length?st.winners.slice(0,5).map(w=>`<li>${esc(w.name||'Anonymous')}: ${w.stake} → <b>${w.payout}</b> coins</li>`).join(''):'<li>No winners this round.</li>';
+  }else{$('vs').style.color='';$('win').innerHTML='';$('vs').textContent=st&&st.closed?'Betting closed. Q&A time!':'Market open. Scan to bet.'}
+}
+function connect(){
+  if(es)es.close();evs=[];seen=new Set();renderLive();
+  if(!LV||location.protocol==='file:'){$('lst').textContent='Offline: hand votes only.';return}
+  $('lst').textContent='Connecting…';
+  es=LV.subscribe(topic,m=>{if(seen.has(m.id))return;seen.add(m.id);evs.push(m);renderLive()},ok=>{$('lst').textContent=ok?'● Live':'Reconnecting… (hand votes still work)'});
+}
+const send=o=>LV&&LV.post(topic,o).catch(()=>{$('lst').textContent='Could not send. Check the internet connection.'});
+$('hO').onclick=()=>send({k:'bet',id:'hand-'+LV.rid(6),side:'ODD',stake:10,name:'Hand vote'});
+$('hE').onclick=()=>send({k:'bet',id:'hand-'+LV.rid(6),side:'EVEN',stake:10,name:'Hand vote'});
+$('q1').onclick=()=>{qc++;store.set('pok-q-'+topic,qc);renderLive()};
+$('q0').onclick=()=>{qc=Math.max(0,qc-1);store.set('pok-q-'+topic,qc);renderLive()};
+$('cl').onclick=()=>send({k:'close'});
+$('stl').onclick=()=>{if(!arm){arm=true;renderLive();setTimeout(()=>{arm=false;renderLive()},3000);return}arm=false;send({k:'settle',result:qc%2?'ODD':'EVEN',count:qc})};
+$('nr').onclick=()=>{topic=LV.newTopic();store.set('pok-topic',topic);qc=0;drawQR();connect()};
+drawQR();connect();
+}
+</script>
+</body>
+</html>

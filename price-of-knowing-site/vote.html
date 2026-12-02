@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odd or Even Market</title>
+<style>
+:root{--bg:#fff;--ink:#111418;--steel:#d5dbe0;--panel:#eef1f3;--red:#e8251a;--mute:#56616b;--line:#c3cbd2;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif}
+header{background:var(--ink);color:#fff;padding:20px 18px 18px}
+header p{margin:0;color:#9aa4ad;font-size:14px}
+h1{font:800 30px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:-.02em;margin:6px 0 0}
+main{padding:18px;max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.odds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{border:3px solid var(--line);border-radius:12px;padding:16px 14px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:inherit;min-height:120px}
+.side b{display:block;font-size:26px;font-weight:800}
+.side .p{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.side small{display:block;color:var(--mute);font-size:14px}
+.side.sel{border-color:var(--ink);background:var(--ink);color:#fff}
+.side.sel small{color:#c9d0d6}
+.side.sel.even{background:var(--red);border-color:var(--red)}
+label{font-weight:600;display:block;margin-bottom:6px}
+input[type=text]{width:100%;font-family:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:8px}
+input[type=range]{width:100%;accent-color:var(--red);height:36px}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+button.go{width:100%;font-family:inherit;font-weight:700;font-size:19px;padding:16px;border:0;border-radius:10px;background:var(--ink);color:#fff;min-height:54px;cursor:pointer}
+button.go:disabled{opacity:.45}
+button.ghost{font-family:inherit;font-weight:600;font-size:16px;padding:12px 14px;border:2px solid var(--ink);border-radius:8px;background:#fff;color:var(--ink);min-height:46px;cursor:pointer}
+.box{background:var(--panel);border-radius:12px;padding:16px}
+#msg{font-weight:600}
+#msg.ok{color:#111418}#msg.err{color:var(--red)}
+.cap{font-size:14px;color:var(--mute)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <p>The Price of Knowing · Live class market</p>
+  <h1>How many questions in Q&amp;A: odd or even?</h1>
+</header>
+<main>
+  <p class="cap">You have <b>100 coins</b> (just for fun). Pick a side and stake some. Winners share all the coins in the pot.</p>
+  <div class="odds">
+    <button class="side odd" id="bO" type="button"><b>ODD</b><span class="p" id="pO">50¢</span><small id="sO">0 people</small></button>
+    <button class="side even" id="bE" type="button"><b>EVEN</b><span class="p" id="pE">50¢</span><small id="sE">0 people</small></button>
+  </div>
+  <div>
+    <div class="row"><label for="st">Your stake</label><span class="big" id="stv">50</span></div>
+    <input type="range" id="st" min="10" max="100" step="10" value="50">
+    <p class="cap" id="est">Pick ODD or EVEN to see what you could win.</p>
+  </div>
+  <div>
+    <label for="nm">Nickname (optional)</label>
+    <input type="text" id="nm" maxlength="16" placeholder="Shown if you win">
+  </div>
+  <button class="go" id="go" type="button" disabled>Place bet</button>
+  <p id="msg" role="status"></p>
+  <div class="box">
+    <div class="row"><b>Your result</b><button class="ghost" id="ref" type="button">Refresh</button></div>
+    <p id="res" style="margin:8px 0 0">The price on the screen is the class's probability. Tap Refresh after the Q&amp;A to see if you won.</p>
+  </div>
+  <p class="cap">Prices = share of all coins on each side. You can change your bet until betting closes.</p>
+</main>
+<script src="live.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const topic=new URLSearchParams(location.search).get('t');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let me=store.get('pok-me');if(!me){me=LIVE.rid(12);store.set('pok-me',me)}
+let side=null,st=null,busy=false;
+$('nm').value=store.get('pok-name')||'';
+function render(){
+  const T=st?st.totals:{ODD:{coins:0,people:0},EVEN:{coins:0,people:0}},pot=T.ODD.coins+T.EVEN.coins;
+  const pO=pot?Math.round(T.ODD.coins/pot*100):50;
+  $('pO').textContent=pO+'¢';$('pE').textContent=(100-pO)+'¢';
+  $('sO').textContent=`${T.ODD.people} ${T.ODD.people===1?'person':'people'} · ${T.ODD.coins} coins`;
+  $('sE').textContent=`${T.EVEN.people} ${T.EVEN.people===1?'person':'people'} · ${T.EVEN.coins} coins`;
+  $('bO').classList.toggle('sel',side==='ODD');$('bE').classList.toggle('sel',side==='EVEN');
+  const s=+$('st').value;$('stv').textContent=s;
+  const mine=st&&st.bets[me];
+  if(side){
+    let P=pot,W=T[side].coins;
+    if(mine){P-=mine.stake;if(mine.side===side)W-=mine.stake}
+    P+=s;W+=s;
+    $('est').textContent=`If ${side} is right, you get about ${Math.round(s*P/W)} coins back (×${(P/W).toFixed(2)}).`;
+  }
+  const locked=st&&(st.closed||st.settle);
+  $('go').disabled=!side||busy||!!locked||!topic;
+  $('go').textContent=locked?'Betting is closed':mine?'Change my bet':'Place bet';
+  if(!topic){$('res').textContent='This link has no market code. Scan the QR code on the screen again.';return}
+  if(st&&st.settle){
+    const r=st.settle;
+    $('res').innerHTML='';
+    const head=document.createElement('b');head.textContent=`${r.count} questions: ${r.result} wins.`;$('res').append(head,document.createElement('br'));
+    const t=document.createElement('span');
+    t.textContent=!mine?'You did not bet this round.':mine.payout?`You bet ${mine.stake} on ${mine.side} and won ${mine.payout} coins (+${mine.payout-mine.stake}).`:`You bet ${mine.stake} on ${mine.side}. Not this time!`;
+    $('res').append(t);
+  }else if(st&&st.closed){$('res').textContent=mine?`Betting closed. You have ${mine.stake} coins on ${mine.side}. Wait for the result.`:'Betting closed. Watch the screen!'}
+  else if(mine){$('res').textContent=`Your bet: ${mine.stake} coins on ${mine.side}. Tap Refresh after the Q&A.`}
+}
+function load(){
+  if(!topic){render();return Promise.resolve()}
+  $('ref').disabled=true;
+  return LIVE.poll(topic).then(ev=>{st=LIVE.tally(ev);const m=st.bets[me];if(m&&!side)side=m.side;render()})
+    .catch(()=>{$('msg').className='err';$('msg').textContent='Could not reach the market. Check your connection and tap Refresh.'})
+    .finally(()=>{$('ref').disabled=false});
+}
+$('bO').onclick=()=>{side='ODD';render()};$('bE').onclick=()=>{side='EVEN';render()};
+$('st').oninput=render;
+$('ref').onclick=()=>{$('msg').textContent='';load()};
+$('go').onclick=()=>{
+  if(!side||busy)return;busy=true;render();
+  const name=$('nm').value.trim().slice(0,16);store.set('pok-name',name);
+  $('msg').className='';$('msg').textContent='Sending…';
+  LIVE.post(topic,{k:'bet',id:me,side,stake:+$('st').value,name})
+    .then(()=>{$('msg').className='ok';$('msg').textContent=`Bet placed: ${$('st').value} coins on ${side}. Look at the screen!`;return new Promise(r=>setTimeout(r,800))})
+    .then(load)
+    .catch(()=>{$('msg').className='err';$('msg').textContent='Sending failed. Check your connection and try again.'})
+    .finally(()=>{busy=false;render()});
+};
+render();load();
+}
+</script>
+</body>
+</html>
